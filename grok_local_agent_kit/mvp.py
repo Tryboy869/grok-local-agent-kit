@@ -2,7 +2,7 @@
 
 Provides run_mvp() and probe_providers() so ready demos and tests work
 fully offline with real tool execution and compound result injection.
-No LLM required.
+No LLM required. v0.86 adds delete/append compounds + interactive REPL.
 """
 
 from __future__ import annotations
@@ -12,8 +12,10 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from .tools import (
+    append_file,
     calculator,
     copy_file,
+    delete_file,
     execute_python,
     file_stat,
     get_datetime,
@@ -77,7 +79,7 @@ def _extract_code(text: str) -> str:
 
 
 def _extract_path(text: str, default: str = "note.txt") -> str:
-    m = re.search(r"(?:to|in|as|file|path)\s+([a-zA-Z0-9_\-./]+\.(?:txt|md|py|json))", text, re.I)
+    m = re.search(r"(?:to|in|as|file|path|delete|remove)\s+([a-zA-Z0-9_\-./]+\.(?:txt|md|py|json))", text, re.I)
     if m:
         return m.group(1)
     m = re.search(r"([a-zA-Z0-9_\-./]+\.(?:txt|md|py|json))", text)
@@ -92,6 +94,24 @@ def route_intent(goal: str) -> List[Dict[str, Any]]:
     steps: List[Dict[str, Any]] = []
 
     # Compound patterns (order matters — more specific first)
+    if any(w in low for w in ("delete", "remove", "unlink")) and any(w in low for w in ("file", "note", "txt", "after", "then")):
+        path = _extract_path(goal, "temp_note.txt")
+        steps.append({"name": "write_file", "args": {"path": path, "content": "temporary note to delete\n"}})
+        steps.append({"name": "delete_file", "args": {"path": path}})
+        steps.append({"name": "list_files", "args": {"path": "."}})
+        return steps
+
+    if any(w in low for w in ("append", "add to")) and any(w in low for w in ("file", "note", "txt")):
+        path = _extract_path(goal, "append_note.txt")
+        extra = "\nAppended by offline MVP\n"
+        m = re.search(r"(?:append|add)\s+(.+?)(?:to|and|$)", goal, re.I)
+        if m:
+            extra = m.group(1).strip() + "\n"
+        steps.append({"name": "write_file", "args": {"path": path, "content": "Base note\n"}})
+        steps.append({"name": "append_file", "args": {"path": path, "content": extra}})
+        steps.append({"name": "read_file", "args": {"path": path}})
+        return steps
+
     if any(w in low for w in ("copy", "duplicate")) and any(w in low for w in ("file", "note", "txt")):
         src = _extract_path(goal, "source_note.txt")
         dest = "copied_" + Path(src).name
@@ -253,6 +273,8 @@ def run_mvp(goal: str, workspace: Optional[Path] = None) -> Dict[str, Any]:
                 last_result = execute_python(**args)
             elif name == "write_file":
                 last_result = write_file(**args)
+            elif name == "append_file":
+                last_result = append_file(**args)
             elif name == "read_file":
                 last_result = read_file(**args)
             elif name == "list_files":
@@ -275,6 +297,8 @@ def run_mvp(goal: str, workspace: Optional[Path] = None) -> Dict[str, Any]:
                 last_result = copy_file(**args)
             elif name == "move_file":
                 last_result = move_file(**args)
+            elif name == "delete_file":
+                last_result = delete_file(**args)
             elif name == "file_stat":
                 last_result = file_stat(**args)
             else:
@@ -292,3 +316,20 @@ def run_mvp(goal: str, workspace: Optional[Path] = None) -> Dict[str, Any]:
         "steps": executed,
         "ok": True,
     }
+
+
+def run_interactive_mvp() -> None:
+    """Simple offline interactive REPL using the MVP router (no LLM)."""
+    print("=== Offline Interactive MVP (v0.86) — type a goal, 'exit' to quit ===")
+    print("Examples: 'calculate 2**8', 'write a note to demo.txt', 'delete temp.txt after writing it'")
+    while True:
+        try:
+            goal = input("\n> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print("\nBye.")
+            break
+        if not goal or goal.lower() in ("exit", "quit", "q"):
+            print("Bye.")
+            break
+        result = run_mvp(goal)
+        print(result.get("answer", "(no answer)"))
