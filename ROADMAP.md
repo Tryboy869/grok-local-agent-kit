@@ -46,6 +46,7 @@ Public plan for grok-local-agent-kit. Dates slide; the order is the contract.
 - v0.83: offline compound write then copy_file, new ready_local_agent_v083 demo, docs & HN update
 - v0.84: added move_file tool (cwd-safe), new ready_local_agent_v084 demo, docs & HN update
 - v0.85: real offline MVP (`route_intent` + `run_mvp` with result injection for all compounds), new ready_local_agent_v085 demo, docs & HN update
+- v0.86: offline delete/append compounds, stronger NL extraction, interactive REPL, new ready_local_agent_v086 demo, docs & HN update
 
 ## Next
 
@@ -56,4 +57,4 @@ Public plan for grok-local-agent-kit. Dates slide; the order is the contract.
 - Stronger plugin isolation and optional interactive TUI
 - Community recipes and skill packs
 - Better multi-step chaining and natural-language plan extraction in the offline core (continued)
-- Optional interactive code REPL in offline mode
+- Optional interactive code REPL in offline mode (partially shipped in v0.86)
