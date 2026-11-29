@@ -1,3 +1,15 @@
+## [0.87.0] - 2026-11-29
+
+### Added
+- Offline MVP now supports compound file_stat→write_file plans with result injection (get file metadata and save it).
+- Stronger natural-language path extraction (handles stat/of keywords).
+- New ready-to-run example `examples/ready_local_agent_v087.py` (scripted + `--repl` mode) exercising the new compound.
+
+### Changed
+- Version bump to 0.87.0.
+- README, CONTRIBUTING, ROADMAP, STATUS, SHOW_HN and HN update refreshed.
+- Offline demos now exercise file_stat multi-step plans.
+
 ## [0.86.0] - 2026-11-28
 
 ### Added
@@ -10,16 +22,3 @@
 - Version bump to 0.86.0.
 - README, CONTRIBUTING, ROADMAP, STATUS, SHOW_HN and HN update refreshed.
 - Offline demos now exercise delete and append multi-step plans.
-
-## [0.85.0] - 2026-11-27
-
-### Added
-- Real offline MVP core (`grok_local_agent_kit/mvp.py`) with `route_intent` + `run_mvp`.
-  Supports compound plans with previous-result injection: shell→file, list→file, search_files→file, http→file, math→file (+verify), code→file, web search→file, system→file, datetime→file, copy→list, mkdir→file, move_file.
-- New ready-to-run example `examples/ready_local_agent_v085.py` that exercises the real router and tools fully offline.
-- `probe_providers()` for non-blocking Ollama / LM Studio health checks.
-
-### Changed
-- Version bump to 0.85.0.
-- README, CONTRIBUTING, ROADMAP, STATUS, SHOW_HN and HN update refreshed.
-- Offline demos now run real sequential tool execution without any LLM.
