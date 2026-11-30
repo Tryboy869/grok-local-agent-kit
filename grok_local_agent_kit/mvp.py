@@ -2,7 +2,7 @@
 
 Provides run_mvp() and probe_providers() so ready demos and tests work
 fully offline with real tool execution and compound result injection.
-No LLM required. v0.87 adds file_stat→file compound + stronger path extraction.
+No LLM required. v0.88 adds backup→file compound (write + copy) + stronger path extraction.
 """
 
 from __future__ import annotations
@@ -79,7 +79,7 @@ def _extract_code(text: str) -> str:
 
 
 def _extract_path(text: str, default: str = "note.txt") -> str:
-    m = re.search(r"(?:to|in|as|file|path|delete|remove|stat|of)\s+([a-zA-Z0-9_\-./]+\.(?:txt|md|py|json))", text, re.I)
+    m = re.search(r"(?:to|in|as|file|path|delete|remove|stat|of|backup|from)\s+([a-zA-Z0-9_\-./]+\.(?:txt|md|py|json))", text, re.I)
     if m:
         return m.group(1)
     m = re.search(r"([a-zA-Z0-9_\-./]+\.(?:txt|md|py|json))", text)
@@ -94,6 +94,17 @@ def route_intent(goal: str) -> List[Dict[str, Any]]:
     steps: List[Dict[str, Any]] = []
 
     # Compound patterns (order matters — more specific first)
+    if any(w in low for w in ("backup", "back up")) and any(w in low for w in ("file", "note", "txt")):
+        src = _extract_path(goal, "agent_note.txt")
+        dest = "backup_" + Path(src).name
+        m = re.search(r"(?:to|as)\s+([a-zA-Z0-9_\-./]+\.txt)", low)
+        if m:
+            dest = m.group(1)
+        steps.append({"name": "write_file", "args": {"path": src, "content": "Content to backup from offline MVP\n"}})
+        steps.append({"name": "copy_file", "args": {"src": src, "dest": dest}})
+        steps.append({"name": "file_stat", "args": {"path": dest}})
+        return steps
+
     if any(w in low for w in ("stat", "file stats", "file info", "metadata", "size of")) and any(w in low for w in ("save", "write", "file", "note", "to")):
         src = _extract_path(goal, "agent_note.txt")
         dest = "stat_note.txt"
@@ -330,8 +341,8 @@ def run_mvp(goal: str, workspace: Optional[Path] = None) -> Dict[str, Any]:
 
 def run_interactive_mvp() -> None:
     """Simple offline interactive REPL using the MVP router (no LLM)."""
-    print("=== Offline Interactive MVP (v0.87) — type a goal, 'exit' to quit ===")
-    print("Examples: 'calculate 2**8', 'write a note to demo.txt', 'get stats of agent_note.txt and save to stat_note.txt', 'delete temp.txt after writing it'")
+    print("=== Offline Interactive MVP (v0.88) — type a goal, 'exit' to quit ===")
+    print("Examples: 'calculate 2**8', 'write a note to demo.txt', 'backup agent_note.txt', 'get stats of agent_note.txt and save to stat_note.txt'")
     while True:
         try:
             goal = input("\n> ").strip()
