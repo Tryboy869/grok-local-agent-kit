@@ -1,3 +1,15 @@
+## [0.89.0] - 2026-12-01
+
+### Added
+- Offline MVP now supports compound read_file → write_file plans with result injection (read a note then save an extract/summary-style result).
+- Stronger natural-language path extraction (handles read/open/extract keywords).
+- New ready-to-run example `examples/ready_local_agent_v089.py` (scripted + `--repl` mode) exercising the new compound.
+
+### Changed
+- Version bump to 0.89.0.
+- README, CONTRIBUTING, ROADMAP, STATUS, SHOW_HN and HN update refreshed.
+- Offline demos now exercise read→extract multi-step plans.
+
 ## [0.88.0] - 2026-11-30
 
 ### Added
@@ -9,15 +21,3 @@
 - Version bump to 0.88.0.
 - README, CONTRIBUTING, ROADMAP, STATUS, SHOW_HN and HN update refreshed.
 - Offline demos now exercise backup multi-step plans.
-
-## [0.87.0] - 2026-11-29
-
-### Added
-- Offline MVP now supports compound file_stat→write_file plans with result injection (get file metadata and save it).
-- Stronger natural-language path extraction (handles stat/of keywords).
-- New ready-to-run example `examples/ready_local_agent_v087.py` (scripted + `--repl` mode) exercising the new compound.
-
-### Changed
-- Version bump to 0.87.0.
-- README, CONTRIBUTING, ROADMAP, STATUS, SHOW_HN and HN update refreshed.
-- Offline demos now exercise file_stat multi-step plans.
