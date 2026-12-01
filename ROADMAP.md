@@ -49,6 +49,7 @@ Public plan for grok-local-agent-kit. Dates slide; the order is the contract.
 - v0.86: offline delete/append compounds, stronger NL extraction, interactive REPL, new ready_local_agent_v086 demo, docs & HN update
 - v0.87: offline file_stat→file compound, stronger path extraction, new ready_local_agent_v087 demo, docs & HN update
 - v0.88: offline backup→file compound (write+copy+stat), stronger path extraction, new ready_local_agent_v088 demo, docs & HN update
+- v0.89: offline read→extract compound (read_file→write_file), stronger path extraction, new ready_local_agent_v089 demo, docs & HN update
 
 ## Next
 
