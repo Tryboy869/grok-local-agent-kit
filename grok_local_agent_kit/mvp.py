@@ -2,7 +2,7 @@
 
 Provides run_mvp() and probe_providers() so ready demos and tests work
 fully offline with real tool execution and compound result injection.
-No LLM required. v0.89 adds read→extract compound (read_file → write_file) + stronger path extraction.
+No LLM required. v0.90 adds mkdir+copy compound (mkdir then copy_file into it) + stronger extraction.
 """
 
 from __future__ import annotations
@@ -93,7 +93,20 @@ def route_intent(goal: str) -> List[Dict[str, Any]]:
     low = (goal or "").lower().strip()
     steps: List[Dict[str, Any]] = []
 
-    # Compound patterns (order matters — more specific first)
+    # Compound: mkdir then copy a file into the new directory
+    if any(w in low for w in ("mkdir", "create directory", "make folder", "create dir")) and any(w in low for w in ("copy", "duplicate", "into", "inside")):
+        dir_name = "notes"
+        m = re.search(r"(?:directory|folder|dir)\s+([a-zA-Z0-9_\-]+)", low)
+        if m:
+            dir_name = m.group(1)
+        src = _extract_path(goal, "source_note.txt")
+        dest_name = Path(src).name
+        steps.append({"name": "write_file", "args": {"path": src, "content": "Source content for copy into new dir\n"}})
+        steps.append({"name": "mkdir", "args": {"path": dir_name}})
+        steps.append({"name": "copy_file", "args": {"src": src, "dest": f"{dir_name}/{dest_name}"}})
+        steps.append({"name": "list_files", "args": {"path": dir_name}})
+        return steps
+
     if any(w in low for w in ("read", "open", "show", "extract", "summary")) and any(w in low for w in ("save", "write", "to", "file", "note")):
         src = _extract_path(goal, "agent_note.txt")
         dest = "extract_note.txt"
@@ -351,8 +364,8 @@ def run_mvp(goal: str, workspace: Optional[Path] = None) -> Dict[str, Any]:
 
 def run_interactive_mvp() -> None:
     """Simple offline interactive REPL using the MVP router (no LLM)."""
-    print("=== Offline Interactive MVP (v0.89) — type a goal, 'exit' to quit ===")
-    print("Examples: 'calculate 2**8', 'write a note to demo.txt', 'read agent_note.txt and save extract to extract_note.txt', 'backup agent_note.txt', 'get stats of agent_note.txt and save to stat_note.txt'")
+    print("=== Offline Interactive MVP (v0.90) — type a goal, 'exit' to quit ===")
+    print("Examples: 'calculate 2**8', 'write a note to demo.txt', 'mkdir notes and copy source_note.txt into it', 'read agent_note.txt and save extract to extract_note.txt', 'backup agent_note.txt'")
     while True:
         try:
             goal = input("\n> ").strip()
