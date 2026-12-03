@@ -2,7 +2,7 @@
 
 Provides run_mvp() and probe_providers() so ready demos and tests work
 fully offline with real tool execution and compound result injection.
-No LLM required. v0.90 adds mkdir+copy compound (mkdir then copy_file into it) + stronger extraction.
+No LLM required. v0.91 adds pwd / current-directory intent + stronger REPL messaging.
 """
 
 from __future__ import annotations
@@ -92,6 +92,11 @@ def route_intent(goal: str) -> List[Dict[str, Any]]:
     """Build a simple sequential plan of tool calls from a natural language goal."""
     low = (goal or "").lower().strip()
     steps: List[Dict[str, Any]] = []
+
+    # v0.91: current directory / pwd
+    if any(w in low for w in ("current directory", "current dir", "pwd", "where am i", "working directory")):
+        steps.append({"name": "run_shell", "args": {"command": "pwd"}})
+        return steps
 
     # Compound: mkdir then copy a file into the new directory
     if any(w in low for w in ("mkdir", "create directory", "make folder", "create dir")) and any(w in low for w in ("copy", "duplicate", "into", "inside")):
@@ -364,8 +369,8 @@ def run_mvp(goal: str, workspace: Optional[Path] = None) -> Dict[str, Any]:
 
 def run_interactive_mvp() -> None:
     """Simple offline interactive REPL using the MVP router (no LLM)."""
-    print("=== Offline Interactive MVP (v0.90) — type a goal, 'exit' to quit ===")
-    print("Examples: 'calculate 2**8', 'write a note to demo.txt', 'mkdir notes and copy source_note.txt into it', 'read agent_note.txt and save extract to extract_note.txt', 'backup agent_note.txt'")
+    print("=== Offline Interactive MVP (v0.91) — type a goal, 'exit' to quit ===")
+    print("Examples: 'calculate 2**8', 'write a note to demo.txt', 'what is the current directory', 'mkdir notes and copy source_note.txt into it', 'read agent_note.txt and save extract to extract_note.txt', 'backup agent_note.txt'")
     while True:
         try:
             goal = input("\n> ").strip()
