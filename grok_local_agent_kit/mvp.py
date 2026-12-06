@@ -244,6 +244,25 @@ def route_intent(goal: str) -> List[Dict[str, Any]]:
         steps.append({"tool": "write_file", "arguments": {"path": dest, "content": "{{PREVIOUS}}"}, "inject_from_previous": True})
         return steps
 
+    # write python script then execute and optionally save output
+    if any(k in g for k in ["python script", "write a script", "create a python", "write python"]):
+        path = _extract_path(goal, ["to ", "as ", "named ", "called "]) or "agent_script.py"
+        code = "print('Hello from local agent script v0.94')"
+        if "print(" in g:
+            m = re.search(r"(print\(.+\))", goal)
+            if m:
+                code = m.group(1)
+        elif "sum(" in g or "range(" in g:
+            m = re.search(r"(print\(.+\)|sum\(.+\))", goal)
+            if m:
+                code = m.group(1) if m.group(1).startswith("print") else f"print({m.group(1)})"
+        steps.append({"tool": "write_file", "arguments": {"path": path, "content": code + "\n"}, "inject_from_previous": False})
+        steps.append({"tool": "execute_python", "arguments": {"code": code}, "inject_from_previous": False})
+        dest = _extract_path(goal, ["save output to ", "save result to ", "to "])
+        if dest and dest != path:
+            steps.append({"tool": "write_file", "arguments": {"path": dest, "content": "{{PREVIOUS}}"}, "inject_from_previous": True})
+        return steps
+
     # plain write
     if "write" in g or "create a note" in g or "save to" in g:
         path = _extract_path(goal, ["to ", "as ", "in "]) or "note.txt"
@@ -302,6 +321,7 @@ def run_interactive_mvp() -> None:
     print("  What is the current directory")
     print("  Create a todo list in todo.txt with tasks: a, b, c")
     print("  Write a note saying hello to note.txt")
+    print("  Write a python script named hello.py that prints sum(range(5))")
     print()
     while True:
         try:
