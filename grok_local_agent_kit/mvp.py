@@ -247,12 +247,12 @@ def route_intent(goal: str) -> List[Dict[str, Any]]:
     # write python script then execute and optionally save output
     if any(k in g for k in ["python script", "write a script", "create a python", "write python"]):
         path = _extract_path(goal, ["to ", "as ", "named ", "called "]) or "agent_script.py"
-        code = "print('Hello from local agent script v0.94')"
+        code = "print('Hello from local agent script v0.95')"
         if "print(" in g:
             m = re.search(r"(print\(.+\))", goal)
             if m:
                 code = m.group(1)
-        elif "sum(" in g or "range(" in g:
+        elif "sum(" in g or "range(" in g):
             m = re.search(r"(print\(.+\)|sum\(.+\))", goal)
             if m:
                 code = m.group(1) if m.group(1).startswith("print") else f"print({m.group(1)})"
@@ -261,6 +261,18 @@ def route_intent(goal: str) -> List[Dict[str, Any]]:
         dest = _extract_path(goal, ["save output to ", "save result to ", "to "])
         if dest and dest != path:
             steps.append({"tool": "write_file", "arguments": {"path": dest, "content": "{{PREVIOUS}}"}, "inject_from_previous": True})
+        return steps
+
+    # project scaffold
+    if any(k in g for k in ["scaffold", "project skeleton", "new project", "create a project", "init project", "scaffold project"]):
+        name = _extract_path(goal, ["named ", "called ", "name ", "for "]) or "my_project"
+        if not name or name in ["project", "skeleton", "a", "the"]:
+            name = "my_project"
+        steps.append({"tool": "mkdir", "arguments": {"path": name}, "inject_from_previous": False})
+        steps.append({"tool": "write_file", "arguments": {"path": f"{name}/README.md", "content": f"# {name}\n\nScaffolded by grok-local-agent-kit offline MVP (v0.95).\n"}, "inject_from_previous": False})
+        steps.append({"tool": "write_file", "arguments": {"path": f"{name}/main.py", "content": "def main():\n    print('Hello from scaffolded project')\n\nif __name__ == '__main__':\n    main()\n"}, "inject_from_previous": False})
+        steps.append({"tool": "write_file", "arguments": {"path": f"{name}/requirements.txt", "content": "# Add dependencies here\n"}, "inject_from_previous": False})
+        steps.append({"tool": "list_files", "arguments": {"path": name}, "inject_from_previous": False})
         return steps
 
     # plain write
@@ -322,6 +334,7 @@ def run_interactive_mvp() -> None:
     print("  Create a todo list in todo.txt with tasks: a, b, c")
     print("  Write a note saying hello to note.txt")
     print("  Write a python script named hello.py that prints sum(range(5))")
+    print("  Create a project skeleton named demo_project")
     print()
     while True:
         try:
