@@ -1,3 +1,14 @@
+## [0.95.0] - 2026-12-07
+
+### Added
+- Offline MVP now supports project scaffold compound: creates a directory with README.md, main.py and requirements.txt, then lists the contents.
+- New ready-to-run example `examples/ready_local_agent_v095.py` (scripted + `--repl`).
+
+### Changed
+- Version bump to 0.95.0.
+- README, CONTRIBUTING, ROADMAP, STATUS and HN update refreshed.
+- Offline demos now exercise project scaffolding.
+
 ## [0.94.0] - 2026-12-06
 
 ### Added
