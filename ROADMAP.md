@@ -53,6 +53,7 @@ Public plan for grok-local-agent-kit. Dates slide; the order is the contract.
 - v0.90: offline mkdir+copy compound (mkdir then copy_file into new dir), stronger extraction, new ready_local_agent_v090 demo, docs & HN update
 - v0.94: offline python-script compound (write + execute_python + optional save output with injection), new ready_local_agent_v094 demo, docs & HN update
 - v0.95: offline project scaffold compound (mkdir + multi-file write + list), new ready_local_agent_v095 demo, docs & HN update
+- v0.96: offline init-python-package compound (mkdir + __init__.py + tests/ + sample test + README + list), new ready_local_agent_v096 demo, docs & HN update
 
 - v0.91: offline pwd/current-dir intent (restricted shell), stronger REPL, new ready_local_agent_v091 demo, docs & HN update
 

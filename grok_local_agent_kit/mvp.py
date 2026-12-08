@@ -247,7 +247,7 @@ def route_intent(goal: str) -> List[Dict[str, Any]]:
     # write python script then execute and optionally save output
     if any(k in g for k in ["python script", "write a script", "create a python", "write python"]):
         path = _extract_path(goal, ["to ", "as ", "named ", "called "]) or "agent_script.py"
-        code = "print('Hello from local agent script v0.95')"
+        code = "print('Hello from local agent script v0.96')"
         if "print(" in g:
             m = re.search(r"(print\(.+\))", goal)
             if m:
@@ -269,9 +269,22 @@ def route_intent(goal: str) -> List[Dict[str, Any]]:
         if not name or name in ["project", "skeleton", "a", "the"]:
             name = "my_project"
         steps.append({"tool": "mkdir", "arguments": {"path": name}, "inject_from_previous": False})
-        steps.append({"tool": "write_file", "arguments": {"path": f"{name}/README.md", "content": f"# {name}\n\nScaffolded by grok-local-agent-kit offline MVP (v0.95).\n"}, "inject_from_previous": False})
+        steps.append({"tool": "write_file", "arguments": {"path": f"{name}/README.md", "content": f"# {name}\n\nScaffolded by grok-local-agent-kit offline MVP (v0.96).\n"}, "inject_from_previous": False})
         steps.append({"tool": "write_file", "arguments": {"path": f"{name}/main.py", "content": "def main():\n    print('Hello from scaffolded project')\n\nif __name__ == '__main__':\n    main()\n"}, "inject_from_previous": False})
         steps.append({"tool": "write_file", "arguments": {"path": f"{name}/requirements.txt", "content": "# Add dependencies here\n"}, "inject_from_previous": False})
+        steps.append({"tool": "list_files", "arguments": {"path": name}, "inject_from_previous": False})
+        return steps
+
+    # init python package
+    if any(k in g for k in ["init python package", "create a package", "python package", "init package", "package named"]):
+        name = _extract_path(goal, ["named ", "called ", "name ", "for "]) or "mypkg"
+        if not name or name in ["package", "python", "a", "the"]:
+            name = "mypkg"
+        steps.append({"tool": "mkdir", "arguments": {"path": name}, "inject_from_previous": False})
+        steps.append({"tool": "mkdir", "arguments": {"path": f"{name}/tests"}, "inject_from_previous": False})
+        steps.append({"tool": "write_file", "arguments": {"path": f"{name}/__init__.py", "content": f'"""{name} package."""\n__version__ = "0.1.0"\n' }, "inject_from_previous": False})
+        steps.append({"tool": "write_file", "arguments": {"path": f"{name}/tests/test_sample.py", "content": "def test_placeholder():\n    assert True\n"}, "inject_from_previous": False})
+        steps.append({"tool": "write_file", "arguments": {"path": f"{name}/README.md", "content": f"# {name}\n\nPython package scaffolded by grok-local-agent-kit offline MVP (v0.96).\n"}, "inject_from_previous": False})
         steps.append({"tool": "list_files", "arguments": {"path": name}, "inject_from_previous": False})
         return steps
 
@@ -335,6 +348,7 @@ def run_interactive_mvp() -> None:
     print("  Write a note saying hello to note.txt")
     print("  Write a python script named hello.py that prints sum(range(5))")
     print("  Create a project skeleton named demo_project")
+    print("  Init python package named mypkg")
     print()
     while True:
         try:
