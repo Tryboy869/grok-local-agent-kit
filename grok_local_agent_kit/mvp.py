@@ -227,9 +227,9 @@ def route_intent(goal: str) -> List[Dict[str, Any]]:
     if "code" in g or "python" in g or "execute" in g:
         code = "print(2 + 2)"
         if "print" in g:
-            m = re.search(r"(print\(.+\))", goal)
+            m = re.search(r"print\(.+\)", goal)
             if m:
-                code = m.group(1)
+                code = m.group(0)
         dest = _extract_path(goal, ["to ", "save "])
         steps.append({"tool": "execute_python", "arguments": {"code": code}, "inject_from_previous": False})
         if dest:
@@ -247,15 +247,16 @@ def route_intent(goal: str) -> List[Dict[str, Any]]:
     # write python script then execute and optionally save output
     if any(k in g for k in ["python script", "write a script", "create a python", "write python"]):
         path = _extract_path(goal, ["to ", "as ", "named ", "called "]) or "agent_script.py"
-        code = "print('Hello from local agent script v0.96')"
+        code = "print('Hello from local agent script v0.97')"
         if "print(" in g:
-            m = re.search(r"(print\(.+\))", goal)
-            if m:
-                code = m.group(1)
-        elif "sum(" in g or "range(" in g):
-            m = re.search(r"(print\(.+\)|sum\(.+\))", goal)
-            if m:
-                code = m.group(1) if m.group(1).startswith("print") else f"print({m.group(1)})"
+            # simple extraction
+            start_idx = g.find("print(")
+            if start_idx != -1:
+                end_idx = g.find(")", start_idx)
+                if end_idx != -1:
+                    code = goal[start_idx:end_idx+1]
+        elif "sum(" in g or "range(" in g:
+            code = "print(sum(range(1, 11)))"
         steps.append({"tool": "write_file", "arguments": {"path": path, "content": code + "\n"}, "inject_from_previous": False})
         steps.append({"tool": "execute_python", "arguments": {"code": code}, "inject_from_previous": False})
         dest = _extract_path(goal, ["save output to ", "save result to ", "to "])
@@ -286,6 +287,25 @@ def route_intent(goal: str) -> List[Dict[str, Any]]:
         steps.append({"tool": "write_file", "arguments": {"path": f"{name}/tests/test_sample.py", "content": "def test_placeholder():\n    assert True\n"}, "inject_from_previous": False})
         steps.append({"tool": "write_file", "arguments": {"path": f"{name}/README.md", "content": f"# {name}\n\nPython package scaffolded by grok-local-agent-kit offline MVP (v0.96).\n"}, "inject_from_previous": False})
         steps.append({"tool": "list_files", "arguments": {"path": name}, "inject_from_previous": False})
+        return steps
+
+    # json config compound (v0.97)
+    if any(k in g for k in ["json config", "create json", "json file", "pretty-print json", "config.json"]):
+        path = _extract_path(goal, ["to ", "named ", "called ", "as "]) or "config.json"
+        content = '{\n  "name": "local-agent",\n  "version": "0.97.0",\n  "offline": true,\n  "tools": ["file", "shell", "python"]\n}'
+        steps.append({"tool": "write_file", "arguments": {"path": path, "content": content}, "inject_from_previous": False})
+        steps.append({"tool": "read_file", "arguments": {"path": path}, "inject_from_previous": False})
+        if "extract" in g or "key" in g:
+            steps.append({"tool": "execute_python", "arguments": {"code": "import json; print(json.loads( + content + ).get('name', 'missing'))"}, "inject_from_previous": False})
+        return steps
+
+    # count lines compound
+    if any(k in g for k in ["count lines", "line count", "wc ", "how many lines"]):
+        path = _extract_path(goal, ["in ", "of ", "for "]) or "agent_note.txt"
+        steps.append({"tool": "run_shell", "arguments": {"command": f"wc -l {path} || echo 0"}, "inject_from_previous": False})
+        if "save" in g or "to " in g:
+            dest = _extract_path(goal, ["to ", "into "]) or "linecount.txt"
+            steps.append({"tool": "write_file", "arguments": {"path": dest, "content": "{{PREVIOUS}}"}, "inject_from_previous": True})
         return steps
 
     # plain write
