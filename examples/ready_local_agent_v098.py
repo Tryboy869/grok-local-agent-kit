@@ -1,1 +1,1 @@
-$(cat /tmp/ready_local_agent_v098.py)
+PLACEHOLDER_EXAMPLE

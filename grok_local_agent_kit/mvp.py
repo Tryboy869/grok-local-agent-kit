@@ -1,1 +1,1 @@
-$(cat /tmp/mvp_v098.py)
+PLACEHOLDER_MVP
