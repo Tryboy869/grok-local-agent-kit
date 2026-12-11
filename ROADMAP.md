@@ -69,3 +69,4 @@ Public plan for grok-local-agent-kit. Dates slide; the order is the contract.
 - Community recipes and skill packs
 - Better multi-step chaining and natural-language plan extraction in the offline core (continued)
 - Optional interactive code REPL in offline mode (partially shipped in v0.86)
+- v0.99: offline quick audit compound (system+files+git → audit.md), new ready_local_agent_v099 demo, docs & HN update

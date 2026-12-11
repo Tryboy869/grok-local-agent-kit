@@ -1,3 +1,15 @@
+## [0.99.0] - 2026-12-11
+
+### Added
+- Offline MVP now supports quick audit compound: gathers system info, top files and git status via execute_python, then injects into a formatted audit.md.
+- New ready-to-run example `examples/ready_local_agent_v099.py` (scripted + `--repl`).
+
+### Changed
+- Version bump to 0.99.0.
+- README, CONTRIBUTING, ROADMAP, STATUS and HN update refreshed.
+- Offline demos now exercise audit generation.
+- Markdown report version string updated to v0.99.
+
 ## [0.98.0] - 2026-12-10
 
 ### Added

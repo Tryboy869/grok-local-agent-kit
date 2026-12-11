@@ -318,7 +318,26 @@ try:
     files = "\n".join(os.listdir("."))[:800]
 except Exception:
     files = "(cannot list)"
-print(f"# Local Agent Report (v0.98)\n\n{info}\n## Workspace files\n```\n{files}\n```\nGenerated offline by grok-local-agent-kit.")
+print(f"# Local Agent Report (v0.99)\n\n{info}\n## Workspace files\n```\n{files}\n```\nGenerated offline by grok-local-agent-kit.")
+"""
+        steps.append({"tool": "execute_python", "arguments": {"code": code}, "inject_from_previous": False})
+        steps.append({"tool": "write_file", "arguments": {"path": path, "content": "{{PREVIOUS}}"}, "inject_from_previous": True})
+        return steps
+
+    # quick audit compound (v0.99)
+    if any(k in g for k in ["quick audit", "workspace audit", "audit report", "status audit", "local audit"]):
+        path = _extract_path(goal, ["to ", "named ", "called ", "as "]) or "audit.md"
+        code = """import platform, datetime, os, subprocess
+info = f"System: {platform.platform()}\nPython: {platform.python_version()}\nCWD: {os.getcwd()}\nTime: {datetime.datetime.now().isoformat()}\n"
+try:
+    files = "\n".join(sorted(os.listdir("."))[:40])
+except Exception:
+    files = "(cannot list)"
+try:
+    git = subprocess.getoutput("git status -sb 2>/dev/null || echo no-git")[:300]
+except Exception:
+    git = "no-git"
+print(f"# Quick Audit (v0.99)\n\n{info}\n## Top files\n```\n{files}\n```\n## Git\n```\n{git}\n```\nGenerated offline by grok-local-agent-kit.")
 """
         steps.append({"tool": "execute_python", "arguments": {"code": code}, "inject_from_previous": False})
         steps.append({"tool": "write_file", "arguments": {"path": path, "content": "{{PREVIOUS}}"}, "inject_from_previous": True})
@@ -384,7 +403,7 @@ def run_interactive_mvp() -> None:
     print("  Write a note saying hello to note.txt")
     print("  Write a python script named hello.py that prints sum(range(5))")
     print("  Create a project skeleton named demo_project")
-    print("  Init python package named mypkg\n  Generate a local report to report.md")
+    print("  Init python package named mypkg\n  Generate a local report to report.md\n  Create a quick audit report named audit.md")
     print()
     while True:
         try:

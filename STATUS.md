@@ -1,6 +1,6 @@
 # Status — grok-local-agent-kit
 
-Current version: **0.98.0** (2026-12-10)
+Current version: **0.99.0** (2026-12-10)
 
 ## What works today
 
