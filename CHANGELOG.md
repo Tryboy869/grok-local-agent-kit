@@ -1,3 +1,15 @@
+## [1.0.0] - 2026-12-12
+
+### Added
+- Offline MVP now supports workspace summary compound: gathers system info + top files via execute_python, then injects into a formatted summary.md.
+- New ready-to-run example `examples/ready_local_agent_v100.py` (scripted + `--repl`).
+- Release polish for 1.0 milestone.
+
+### Changed
+- Version bump to 1.0.0.
+- README, CONTRIBUTING, ROADMAP, STATUS and HN update refreshed.
+- Offline demos now exercise workspace summary generation.
+
 ## [0.99.0] - 2026-12-11
 
 ### Added
