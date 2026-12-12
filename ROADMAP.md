@@ -56,8 +56,8 @@ Public plan for grok-local-agent-kit. Dates slide; the order is the contract.
 - v0.96: offline init-python-package compound (mkdir + __init__.py + tests/ + sample test + README + list), new ready_local_agent_v096 demo, docs & HN update
 - v0.97: offline JSON config + line-count compounds, new ready_local_agent_v097 demo, docs & HN update
 - v0.98: offline markdown report compound (system+datetime+files → report.md), new ready_local_agent_v098 demo, docs & HN update
-
-- v0.91: offline pwd/current-dir intent (restricted shell), stronger REPL, new ready_local_agent_v091 demo, docs & HN update
+- v0.99: offline quick audit compound (system+files+git → audit.md), new ready_local_agent_v099 demo, docs & HN update
+- v1.0: offline workspace summary compound (system+files → summary.md), new ready_local_agent_v100 demo, docs & HN update, 1.0 release polish
 
 ## Next
 
@@ -69,4 +69,3 @@ Public plan for grok-local-agent-kit. Dates slide; the order is the contract.
 - Community recipes and skill packs
 - Better multi-step chaining and natural-language plan extraction in the offline core (continued)
 - Optional interactive code REPL in offline mode (partially shipped in v0.86)
-- v0.99: offline quick audit compound (system+files+git → audit.md), new ready_local_agent_v099 demo, docs & HN update
