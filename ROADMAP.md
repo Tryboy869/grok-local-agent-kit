@@ -1,34 +1,37 @@
 # Roadmap — grok-local-agent-kit
 
-## Done (v1.x)
+Public roadmap. Contributions that advance any item are welcome (see CONTRIBUTING.md).
 
-- Core ReAct agent loop with hooks & sessions
-- Multi-LLM router (Ollama + OpenAI-compatible) + health + circuit breaker
-- MCP (stdio / HTTP / SSE)
-- Real offline tools + MVP intent routing with compound plans & result injection
-- CLI (`grok-agent`), doctor, playbooks, examples
-- Budgets, eval harness, workspace packer, approvals / guardrails
-- CI, MIT license, docs
+## Done (v1.2)
+
+- Core ReAct agent loop with hooks, sessions, parallel tools
+- Multi-LLM router (Ollama native + OpenAI-compatible: LM Studio, vLLM…) + health-aware fallback + circuit breaker
+- MCP (stdio / HTTP / SSE) clients + manager
+- Real offline tools (web_search, http_get, cwd-safe file ops, calculator, sandboxed execute_python, restricted shell, system info, datetime, search_files, list_files…)
+- Offline MVP intent routing with compound plans & previous-result injection (todo, Dockerfile, CI workflow, workspace summary, math→file, etc.)
+- CLI (`grok-agent`), doctor, playbooks, ready examples, budgets, eval harness, workspace packer, approvals / guardrails
+- CI, MIT license, docs, one-command install
 
 ## Near-term
 
-- [ ] Polished local RAG / vector memory (optional embeddings)
-- [ ] More ready-to-run MCP server examples
+- [ ] Polished local RAG / optional vector memory with local embeddings
+- [ ] More ready-to-run MCP server examples (filesystem, git, browser)
 - [ ] Improved TUI / approvals UX
 - [ ] Better streaming & cancellation
 - [ ] Plugin / skill system documentation & examples
+- [ ] Windows / macOS one-line installers
 
 ## Mid-term
 
-- [ ] Observability (traces, metrics)
+- [ ] Observability (structured traces, simple metrics)
 - [ ] Multi-agent orchestration improvements
-- [ ] Desktop / Electron companion (optional)
+- [ ] Optional desktop companion
 - [ ] Benchmark suite vs popular local agent frameworks
 
 ## Long-term
 
-- [ ] Self-improving agents (with strong safety)
+- [ ] Self-improving agents (with strong safety bounds)
 - [ ] Community model catalog & shared playbooks
-- [ ] Windows / macOS native installers
+- [ ] Native packaging (PyInstaller / installer)
 
-Contributions that move any of these forward are welcome. See CONTRIBUTING.md.
+Stars and PRs help. Built for developers who want real local agents without cloud lock-in.

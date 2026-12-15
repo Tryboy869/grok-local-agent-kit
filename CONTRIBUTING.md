@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping build local-first agents.
+Thanks for helping build local-first agents. This kit is offline-first by design.
 
 ## Setup
 
@@ -14,9 +14,13 @@ pytest -q
 
 ## Rules of the road
 
-- Python 3.10+, no required cloud APIs.
+- Python 3.10+, no required cloud APIs for core functionality.
 - New behavior needs tests that run **without a live LLM**.
-- Prefer offline-first demos (`examples/mvp_chat_automation.py`, `examples/ready_local_agent.py` or `examples/ready_local_agent_v100.py`, `examples/ready_compound_agent.py`, `examples/chat_agent.py`, `examples/automation_agent.py`) so newcomers can try the kit immediately.
+- Prefer offline-first demos so newcomers can try immediately:
+  - `python examples/mvp_chat_automation.py`
+  - `python examples/ready_local_agent_v120.py` (or `--repl`)
+  - `python examples/chat_agent.py`
+  - `python examples/automation_agent.py`
 - Keep the public surface in `grok_local_agent_kit/__init__.py` intentional.
 - Prefer small modules over growing god-files.
 - File tools stay workspace-scoped. Do not weaken `_safe_path`.
@@ -35,7 +39,6 @@ See `CODE_OF_CONDUCT.md`. Security reports: `SECURITY.md`.
 
 ## MVP core
 
-New contributors (v1.0): start with `python examples/mvp_chat_automation.py` or `python examples/ready_local_agent.py` or `python examples/ready_local_agent_v100.py` (or `--repl`).  
-
-These exercise real routing + tools without any local model. Try `examples/ready_compound_agent.py` for multi-step plans.
+Start with the offline demos above. They exercise real routing + tools without any local model.
+Try the interactive REPL and compound plans (CI workflow, Dockerfile, summary, etc.).
 Add tests that also run offline.

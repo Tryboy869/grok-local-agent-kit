@@ -1,1 +1,214 @@
-"""Offline-first MVP core: intent routing + multi-step plans with result injection.\n\nNo LLM required. Powers the ready_local_agent_* demos and interactive REPL.\n"""\n\nfrom __future__ import annotations\n\nimport json\nimport re\nfrom pathlib import Path\nfrom typing import Any, Dict, List, Optional\n\nfrom .tools import TOOL_FUNCS, execute_tool\n\n\ndef probe_providers() -> Dict[str, Any]:\n    """Lightweight probe of local LLM providers (non-blocking)."""\n    info: Dict[str, Any] = {"ollama": "not checked", "lmstudio": "not checked"}\n    try:\n        import httpx\n        try:\n            r = httpx.get("http://localhost:11434/api/tags", timeout=1.5)\n            info["ollama"] = "ok" if r.status_code == 200 else f"HTTP {r.status_code}"\n        except Exception:\n            info["ollama"] = "unreachable"\n        try:\n            r = httpx.get("http://localhost:1234/v1/models", timeout=1.5)\n            info["lmstudio"] = "ok" if r.status_code == 200 else f"HTTP {r.status_code}"\n        except Exception:\n            info["lmstudio"] = "unreachable"\n    except Exception:\n        pass\n    return info\n\n\ndef _extract_path(text: str, keywords: List[str]) -> Optional[str]:\n    """Best-effort filename / path extraction after a keyword."""\n    low = text.lower()\n    for kw in keywords:\n        idx = low.find(kw)\n        if idx == -1:\n            continue\n        rest = text[idx + len(kw) :].strip(" :\"'")\n        m = re.search(r"([A-Za-z0-9_./\\-]+\\.[A-Za-z0-9]+|[A-Za-z0-9_./\\-]+)", rest)\n        if m:\n            return m.group(1).strip(".,;")\n    m = re.search(r"([A-Za-z0-9_./\\-]+\\.(txt|py|md|json))", text)\n    return m.group(1) if m else None\n\n\ndef route_intent(goal: str) -> List[Dict[str, Any]]:\n    """\n    Turn a natural-language goal into a list of tool steps.\n    Each step: {\"tool\": str, \"arguments\": dict, \"inject_from_previous\": bool}\n    """\n    g = goal.lower().strip()\n    steps: List[Dict[str, Any]] = []\n\n    # simple intents\n    if any(k in g for k in [\"current directory\", \"pwd\", \"where am i\", \"cwd\"]):\n        steps.append({\"tool\": \"run_shell\", \"arguments\": {\"command\": \"pwd\"}, \"inject_from_previous\": False})\n        return steps\n\n    if any(k in g for k in [\"list tools\", \"available tools\", \"what tools\"]):\n        steps.append({\"tool\": \"list_tools\", \"arguments\": {}, \"inject_from_previous\": False})\n        return steps\n\n    if \"datetime\" in g or \"what time\" in g or \"date and time\" in g:\n        steps.append({\"tool\": \"get_datetime\", \"arguments\": {}, \"inject_from_previous\": False})\n        return steps\n\n    if \"system info\" in g or \"system information\" in g or \"os info\" in g:\n        steps.append({\"tool\": \"get_system_info\", \"arguments\": {}, \"inject_from_previous\": False})\n        return steps\n\n    if \"calculator\" in g or re.search(r\"\\d+\\s*[\\+\\-\\*/]\\s*\\d+\", g):\n        expr = re.search(r\"([\\d\\.\\s\\+\\-\\*/\\(\\)]+)\", goal)\n        steps.append({\n            \"tool\": \"calculator\",\n            \"arguments\": {\"expression\": (expr.group(1).strip() if expr else \"2+2\")},\n            \"inject_from_previous\": False,\n        })\n        return steps\n\n    # todo list\n    if \"todo list\" in g or \"todo.txt\" in g or \"create a todo\" in g:\n        path = _extract_path(goal, [\"in \", \"to \", \"as \"]) or \"todo.txt\"\n        tasks_m = re.search(r\"(?:tasks?|items?)[:\\s]+(.+)\", goal, re.I)\n        tasks = tasks_m.group(1).strip() if tasks_m else \"review code\\nwrite tests\\nupdate docs\"\n        if \",\" in tasks:\n            tasks = \"\\n\".join(t.strip() for t in tasks.split(\",\"))\n        steps.append({\"tool\": \"write_file\", \"arguments\": {\"path\": path, \"content\": \"# TODO\\n\"}, \"inject_from_previous\": False})\n        steps.append({\"tool\": \"append_file\", \"arguments\": {\"path\": path, \"content\": tasks + \"\\n\"}, \"inject_from_previous\": False})\n        steps.append({\"tool\": \"read_file\", \"arguments\": {\"path\": path}, \"inject_from_previous\": False})\n        return steps\n\n    # Dockerfile compound (v1.1)\n    if any(k in g for k in [\"dockerfile\", \"dockerize\", \"create docker\", \"docker file\"]):\n        path = _extract_path(goal, [\"to \", \"named \", \"called \", \"as \"]) or \"Dockerfile\"\n        dockerfile = \"\"\"FROM python:3.11-slim\n\nWORKDIR /app\nCOPY . /app\nRUN pip install --no-cache-dir -e .\nCMD [\"grok-agent\", \"chat\"]\n\"\"\"\n        steps.append({\"tool\": \"write_file\", \"arguments\": {\"path\": path, \"content\": dockerfile}, \"inject_from_previous\": False})\n        steps.append({\"tool\": \"file_stat\", \"arguments\": {\"path\": path}, \"inject_from_previous\": False})\n        return steps\n\n    # workspace summary compound (v1.0)\n    if any(k in g for k in [\"workspace summary\", \"project summary\", \"summarize workspace\", \"summary.md\", \"create summary\"]):\n        path = _extract_path(goal, [\"to \", \"named \", \"called \", \"as \"]) or \"summary.md\"\n        code = \"\"\"import platform, os, datetime\nprint(f\"# Workspace Summary\\n\")\nprint(f\"Generated: {datetime.datetime.now().isoformat()}\")\nprint(f\"Platform: {platform.platform()}\")\nprint(f\"Python: {platform.python_version()}\")\nprint(f\"CWD: {os.getcwd()}\")\nprint(\"\\n## Top files\")\nfor root, dirs, files in os.walk(\".\"):\n    for f in files[:15]:\n        print(f\"- {os.path.join(root, f)}\")\n    break\n\"\"\"\n        steps.append({\"tool\": \"execute_python\", \"arguments\": {\"code\": code}, \"inject_from_previous\": False})\n        steps.append({\"tool\": \"write_file\", \"arguments\": {\"path\": path, \"content\": \"{{PREVIOUS}}\"}, \"inject_from_previous\": True})\n        return steps\n\n    # fallback\n    steps.append({\"tool\": \"list_tools\", \"arguments\": {}, \"inject_from_previous\": False})\n    return steps\n\n\ndef run_mvp(goal: str, workspace: Optional[Path] = None) -> Dict[str, Any]:\n    \"\"\"Execute a routed plan with previous-result injection. Returns {answer, steps, results}.\"\"\"\n    if workspace is not None:\n        import os\n        old = os.getcwd()\n        try:\n            os.chdir(workspace)\n            return _run(goal)\n        finally:\n            os.chdir(old)\n    return _run(goal)\n\n\ndef _run(goal: str) -> Dict[str, Any]:\n    plan = route_intent(goal)\n    results: List[str] = []\n    previous = \"\"\n    for step in plan:\n        args = dict(step[\"arguments\"])\n        if step.get(\"inject_from_previous\") and previous:\n            for k, v in args.items():\n                if isinstance(v, str) and \"{{PREVIOUS}}\" in v:\n                    args[k] = v.replace(\"{{PREVIOUS}}\", previous)\n        out = execute_tool(step[\"tool\"], args, TOOL_FUNCS)\n        results.append(out)\n        previous = out\n    answer = results[-1] if results else \"No steps executed.\"\n    return {\n        \"answer\": answer,\n        \"steps\": plan,\n        \"results\": results,\n        \"goal\": goal,\n    }\n\n\ndef run_interactive_mvp() -> None:\n    \"\"\"Simple offline REPL.\"\"\"\n    print(\"=== Offline MVP REPL (no LLM required) ===\")\n    print(\"Type a goal (or 'quit' to exit). Examples:\")\n    print(\"  What is the current directory\")\n    print(\"  Create a todo list in todo.txt with tasks: a, b, c\")\n    print(\"  Create a Dockerfile\")\n    print(\"  Create a workspace summary named summary.md\")\n    print()\n    while True:\n        try:\n            goal = input(\"goal> \").strip()\n        except (EOFError, KeyboardInterrupt):\n            print(\"\\nBye.\")\n            return\n        if not goal or goal.lower() in {\"quit\", \"exit\", \"q\"}:\n            print(\"Bye.\")\n            return\n        res = run_mvp(goal)\n        print(res[\"answer\"])\n        print()\n
+"""Offline-first MVP core: intent routing + multi-step plans with result injection.
+
+No LLM required. Powers the ready_local_agent_* demos and interactive REPL.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+from .tools import TOOL_FUNCS, execute_tool
+
+
+def probe_providers() -> Dict[str, Any]:
+    """Lightweight probe of local LLM providers (non-blocking)."""
+    info: Dict[str, Any] = {"ollama": "not checked", "lmstudio": "not checked"}
+    try:
+        import httpx
+        try:
+            r = httpx.get("http://localhost:11434/api/tags", timeout=1.5)
+            info["ollama"] = "ok" if r.status_code == 200 else f"HTTP {r.status_code}"
+        except Exception:
+            info["ollama"] = "unreachable"
+        try:
+            r = httpx.get("http://localhost:1234/v1/models", timeout=1.5)
+            info["lmstudio"] = "ok" if r.status_code == 200 else f"HTTP {r.status_code}"
+        except Exception:
+            info["lmstudio"] = "unreachable"
+    except Exception:
+        pass
+    return info
+
+
+def _extract_path(text: str, keywords: List[str]) -> Optional[str]:
+    """Best-effort filename / path extraction after a keyword."""
+    low = text.lower()
+    for kw in keywords:
+        idx = low.find(kw)
+        if idx == -1:
+            continue
+        rest = text[idx + len(kw) :].strip(" :\"'")
+        m = re.search(r"([A-Za-z0-9_./\\-]+\\.[A-Za-z0-9]+|[A-Za-z0-9_./\\-]+)", rest)
+        if m:
+            return m.group(1).strip(".,;")
+    m = re.search(r"([A-Za-z0-9_./\\-]+\\.(txt|py|md|json|yml|yaml))", text)
+    return m.group(1) if m else None
+
+
+def route_intent(goal: str) -> List[Dict[str, Any]]:
+    """
+    Turn a natural-language goal into a list of tool steps.
+    Each step: {"tool": str, "arguments": dict, "inject_from_previous": bool}
+    """
+    g = goal.lower().strip()
+    steps: List[Dict[str, Any]] = []
+
+    # simple intents
+    if any(k in g for k in ["current directory", "pwd", "where am i", "cwd"]):
+        steps.append({"tool": "run_shell", "arguments": {"command": "pwd"}, "inject_from_previous": False})
+        return steps
+
+    if any(k in g for k in ["list tools", "available tools", "what tools"]):
+        steps.append({"tool": "list_tools", "arguments": {}, "inject_from_previous": False})
+        return steps
+
+    if "datetime" in g or "what time" in g or "date and time" in g:
+        steps.append({"tool": "get_datetime", "arguments": {}, "inject_from_previous": False})
+        return steps
+
+    if "system info" in g or "system information" in g or "os info" in g:
+        steps.append({"tool": "get_system_info", "arguments": {}, "inject_from_previous": False})
+        return steps
+
+    if "calculator" in g or re.search(r"\\d+\\s*[\\+\\-\\*/]\\s*\\d+", g):
+        expr = re.search(r"([\\d\\.\\s\\+\\-\\*/\\(\\)]+)", goal)
+        steps.append({
+            "tool": "calculator",
+            "arguments": {"expression": (expr.group(1).strip() if expr else "2+2")},
+            "inject_from_previous": False,
+        })
+        return steps
+
+    # todo list
+    if "todo list" in g or "todo.txt" in g or "create a todo" in g:
+        path = _extract_path(goal, ["in ", "to ", "as "]) or "todo.txt"
+        tasks_m = re.search(r"(?:tasks?|items?)[:\\s]+(.+)", goal, re.I)
+        tasks = tasks_m.group(1).strip() if tasks_m else "review code\\nwrite tests\\nupdate docs"
+        if "," in tasks:
+            tasks = "\\n".join(t.strip() for t in tasks.split(","))
+        steps.append({"tool": "write_file", "arguments": {"path": path, "content": "# TODO\\n"}, "inject_from_previous": False})
+        steps.append({"tool": "append_file", "arguments": {"path": path, "content": tasks + "\\n"}, "inject_from_previous": False})
+        steps.append({"tool": "read_file", "arguments": {"path": path}, "inject_from_previous": False})
+        return steps
+
+    # Dockerfile compound
+    if any(k in g for k in ["dockerfile", "dockerize", "create docker", "docker file"]):
+        path = _extract_path(goal, ["to ", "named ", "called ", "as "]) or "Dockerfile"
+        dockerfile = """FROM python:3.11-slim
+
+WORKDIR /app
+COPY . /app
+RUN pip install --no-cache-dir -e .
+CMD ["grok-agent", "chat"]
+"""
+        steps.append({"tool": "write_file", "arguments": {"path": path, "content": dockerfile}, "inject_from_previous": False})
+        steps.append({"tool": "file_stat", "arguments": {"path": path}, "inject_from_previous": False})
+        return steps
+
+    # GitHub Actions CI compound (v1.2)
+    if any(k in g for k in ["github actions", "ci workflow", "ci.yml", "create ci", "add ci"]):
+        path = _extract_path(goal, ["to ", "named ", "called ", "as "]) or ".github/workflows/ci.yml"
+        ci = """name: CI
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+"""
+        steps.append({"tool": "mkdir", "arguments": {"path": str(Path(path).parent)}, "inject_from_previous": False})
+        steps.append({"tool": "write_file", "arguments": {"path": path, "content": ci}, "inject_from_previous": False})
+        steps.append({"tool": "read_file", "arguments": {"path": path}, "inject_from_previous": False})
+        return steps
+
+    # workspace summary compound
+    if any(k in g for k in ["workspace summary", "project summary", "summarize workspace", "summary.md", "create summary"]):
+        path = _extract_path(goal, ["to ", "named ", "called ", "as "]) or "summary.md"
+        code = """import platform, os, datetime
+print("# Workspace Summary\\n")
+print(f"Generated: {datetime.datetime.now().isoformat()}")
+print(f"Platform: {platform.platform()}")
+print(f"Python: {platform.python_version()}")
+print(f"CWD: {os.getcwd()}")
+print("\\n## Top files")
+for root, dirs, files in os.walk("."):
+    for f in files[:15]:
+        print(f"- {os.path.join(root, f)}")
+    break
+"""
+        steps.append({"tool": "execute_python", "arguments": {"code": code}, "inject_from_previous": False})
+        steps.append({"tool": "write_file", "arguments": {"path": path, "content": "{{PREVIOUS}}"}, "inject_from_previous": True})
+        return steps
+
+    # fallback
+    steps.append({"tool": "list_tools", "arguments": {}, "inject_from_previous": False})
+    return steps
+
+
+def run_mvp(goal: str, workspace: Optional[Path] = None) -> Dict[str, Any]:
+    """Execute a routed plan with previous-result injection. Returns {answer, steps, results}."""
+    if workspace is not None:
+        import os
+        old = os.getcwd()
+        try:
+            os.chdir(workspace)
+            return _run(goal)
+        finally:
+            os.chdir(old)
+    return _run(goal)
+
+
+def _run(goal: str) -> Dict[str, Any]:
+    plan = route_intent(goal)
+    results: List[str] = []
+    previous = ""
+    for step in plan:
+        args = dict(step["arguments"])
+        if step.get("inject_from_previous") and previous:
+            for k, v in args.items():
+                if isinstance(v, str) and "{{PREVIOUS}}" in v:
+                    args[k] = v.replace("{{PREVIOUS}}", previous)
+        out = execute_tool(step["tool"], args, TOOL_FUNCS)
+        results.append(out)
+        previous = out
+    answer = results[-1] if results else "No steps executed."
+    return {
+        "answer": answer,
+        "steps": plan,
+        "results": results,
+        "goal": goal,
+    }
+
+
+def run_interactive_mvp() -> None:
+    """Simple offline REPL."""
+    print("=== Offline MVP REPL (no LLM required) ===")
+    print("Type a goal (or 'quit' to exit). Examples:")
+    print("  What is the current directory")
+    print("  Create a todo list in todo.txt with tasks: a, b, c")
+    print("  Create a Dockerfile")
+    print("  Create a GitHub Actions CI workflow")
+    print("  Create a workspace summary named summary.md")
+    print()
+    while True:
+        try:
+            goal = input("goal> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print("\\nBye.")
+            return
+        if not goal or goal.lower() in {"quit", "exit", "q"}:
+            print("Bye.")
+            return
+        res = run_mvp(goal)
+        print(res["answer"])
+        print()
