@@ -131,6 +131,46 @@ jobs:
         steps.append({"tool": "read_file", "arguments": {"path": path}, "inject_from_previous": False})
         return steps
 
+    # Makefile compound (v1.3)
+    if any(k in g for k in ["makefile", "create makefile", "make file", "create make"]):
+        path = _extract_path(goal, ["to ", "named ", "called ", "as "]) or "Makefile"
+        makefile = """.PHONY: install test clean
+
+install:
+\tpip install -e ".[dev]"
+
+test:
+\tpytest -q
+
+clean:
+\trm -rf *.egg-info build dist .pytest_cache
+"""
+        steps.append({"tool": "write_file", "arguments": {"path": path, "content": makefile}, "inject_from_previous": False})
+        steps.append({"tool": "read_file", "arguments": {"path": path}, "inject_from_previous": False})
+        return steps
+
+    # Python package scaffold compound (v1.3)
+    if any(k in g for k in ["scaffold package", "create package", "scaffold python", "package scaffold"]):
+        name = "mypkg"
+        m = re.search(r"(?:named|called|as)\s+([A-Za-z0-9_]+)", goal, re.I)
+        if m:
+            name = m.group(1)
+        pyproject = f"""[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "{name}"
+version = "0.1.0"
+description = "Scaffolded by grok-local-agent-kit"
+requires-python = ">=3.10"
+"""
+        steps.append({"tool": "mkdir", "arguments": {"path": name}, "inject_from_previous": False})
+        steps.append({"tool": "write_file", "arguments": {"path": f"{name}/__init__.py", "content": f'"""{name} package."""\n__version__ = "0.1.0"\n'}, "inject_from_previous": False})
+        steps.append({"tool": "write_file", "arguments": {"path": "pyproject.toml", "content": pyproject}, "inject_from_previous": False})
+        steps.append({"tool": "list_files", "arguments": {"path": "."}, "inject_from_previous": False})
+        return steps
+
     # workspace summary compound
     if any(k in g for k in ["workspace summary", "project summary", "summarize workspace", "summary.md", "create summary"]):
         path = _extract_path(goal, ["to ", "named ", "called ", "as "]) or "summary.md"
@@ -198,6 +238,8 @@ def run_interactive_mvp() -> None:
     print("  Create a todo list in todo.txt with tasks: a, b, c")
     print("  Create a Dockerfile")
     print("  Create a GitHub Actions CI workflow")
+    print("  Create a Makefile")
+    print("  Scaffold a Python package named mypkg")
     print("  Create a workspace summary named summary.md")
     print()
     while True:
