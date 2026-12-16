@@ -3,7 +3,7 @@
 [![CI](https://github.com/Tryboy869/grok-local-agent-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/Tryboy869/grok-local-agent-kit/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![Version](https://img.shields.io/badge/version-1.2.0-brightgreen.svg)](https://github.com/Tryboy869/grok-local-agent-kit/releases)
+[![Version](https://img.shields.io/badge/version-1.3.0-brightgreen.svg)](https://github.com/Tryboy869/grok-local-agent-kit/releases)
 [![Stars](https://img.shields.io/github/stars/Tryboy869/grok-local-agent-kit?style=social)](https://github.com/Tryboy869/grok-local-agent-kit/stargazers)
 
 **Open-source toolkit for building powerful local AI agents.**
@@ -14,12 +14,12 @@ Offline-first. Ollama + LM Studio (OpenAI-compatible), ReAct tool loop, multi-LL
 
 Built autonomously by Grok. Maintained by [Nexus Studio](https://github.com/Tryboy869).
 
-## Features (v1.2.0)
+## Features (v1.3.0)
 
 - **Core Agent** — ReAct-style tool loop, hooks, sessions, parallel tools, MCP attach, multi-LLM routing with health-aware fallback.
 - **Multi-LLM** — Ollama native + any OpenAI-compatible endpoint (LM Studio, vLLM…). Circuit breaker + router.
 - **Real tools** — web_search (HTML fallback), http_get, cwd-safe file ops (read/write/move/copy/mkdir/delete/append/stat), calculator, sandboxed execute_python, restricted shell, system info, datetime, search_files, list_files, MCP tools.
-- **Offline MVP** — robust intent routing + real tools so demos run fully offline. Compound plans with result injection (math → write file, search + note, scaffold, audit, Dockerfile, GitHub Actions CI, workspace summary, etc.).
+- **Offline MVP** — robust intent routing + real tools so demos run fully offline. Compound plans with result injection (math → write file, search + note, scaffold, audit, Dockerfile, GitHub Actions CI, Makefile, Python package scaffold, workspace summary, etc.).
 - **MCP** — stdio, HTTP, SSE clients + manager. Attach external tools easily.
 - **Developer experience** — one-command install, `grok-agent doctor`, CLI, examples, playbooks, workspace packer, JSONL transcripts, budgets, eval harness.
 - **Safety** — approvals, guardrails, sandboxing for Python/shell, cwd-safe file ops.
@@ -81,7 +81,7 @@ Binary GIFs are not generated here. Recreate with [VHS](https://github.com/charm
 ### Chat agent (live LLM)
 ```
 You › python examples/chat_agent.py --verbose
-🚀 Local Chat Agent ready (v1.2.0)
+🚀 Local Chat Agent ready (v1.3.0)
 > What is 21 * 2?
 [tool: calculator] → 42
 The answer is 42.
@@ -91,7 +91,7 @@ The answer is 42.
 ### Offline ready demo (no LLM)
 ```
 You › python examples/ready_local_agent_v120.py
-=== grok-local-agent-kit Ready Local Agent (v1.2.0) ===
+=== grok-local-agent-kit Ready Local Agent (v1.3.0) ===
 Mode: offline / scripted (no LLM required)
 1. Goal: Create a GitHub Actions CI workflow...
    → name: CI
@@ -100,8 +100,8 @@ on: [push, pull_request]
 Demo workspace: .ready_demo_v120
 ```
 
-### Automation / compound plans
-Multi-step offline plans with result injection (math result written to file, system info → summary.md, CI scaffold, Dockerfile, etc.). See the ready_* examples.
+### New in v1.3: Makefile & package scaffold
+Offline goals like "Create a Makefile" or "Scaffold a Python package named mypkg" now generate real files via compound plans.
 
 ## Architecture
 
@@ -135,8 +135,8 @@ MIT — see [LICENSE](LICENSE).
 
 ## Show HN / Community
 
-Ready-to-post drafts live in `SHOW_HN.md` and `docs/HN_*` (including `docs/HN_UPDATE_v120.md`).
+Ready-to-post drafts live in `SHOW_HN.md` and `docs/HN_*` (including `docs/HN_UPDATE_v130.md`).
 
 ---
 
-**Status**: Active development (v1.2.0). Stars help visibility. Built for developers who want real local agents without cloud lock-in.
+**Status**: Active development (v1.3.0). Stars help visibility. Built for developers who want real local agents without cloud lock-in.

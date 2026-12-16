@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0 (2026-12-16)
+
+- Added offline compound plans: create Makefile and scaffold basic Python package (pyproject.toml + package dir)
+- Version bump to 1.3.0
+- Polished README demos, CONTRIBUTING, ROADMAP
+- New HN/Indie Hackers update draft
+
 ## 1.2.0 (2026-12-15)
 
 - Fixed core package files that were stored as escaped single-line strings (valid Python restored)
