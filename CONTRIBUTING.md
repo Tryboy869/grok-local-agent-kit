@@ -18,7 +18,7 @@ pytest -q
 - New behavior needs tests that run **without a live LLM**.
 - Prefer offline-first demos so newcomers can try immediately:
   - `python examples/mvp_chat_automation.py`
-  - `python examples/ready_local_agent_v120.py` (or `--repl`)
+  - `python examples/ready_local_agent_v120.py  # or latest` (or `--repl`)
   - `python examples/chat_agent.py`
   - `python examples/automation_agent.py`
 - Keep the public surface in `grok_local_agent_kit/__init__.py` intentional.
@@ -40,5 +40,5 @@ See `CODE_OF_CONDUCT.md`. Security reports: `SECURITY.md`.
 ## MVP core
 
 Start with the offline demos above. They exercise real routing + tools without any local model.
-Try the interactive REPL and compound plans (CI workflow, Dockerfile, Makefile, package scaffold, summary, etc.).
+Try the interactive REPL and compound plans (CI workflow, Dockerfile, Makefile, package scaffold, FastAPI app, summary, etc.).
 Add tests that also run offline.

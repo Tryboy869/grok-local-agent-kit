@@ -1,6 +1,6 @@
 """Grok Local Agent Kit — local-first AI agents with tools & multi-LLM support."""
 
-__version__ = "1.3.0"
+__version__ = "1.4.0"
 
 from .agent import Agent
 from .config import KitConfig, load_config, write_example_config
@@ -48,8 +48,3 @@ __all__ = [
     "save_session",
     "load_skills",
     "execute_tool",
-    "get_default_tools",
-    "UsageStats",
-    "estimate_tokens",
-    "__version__",
-]
