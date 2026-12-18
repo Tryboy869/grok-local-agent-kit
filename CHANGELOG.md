@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.5.0] - 2026-12-18
+
+### Added
+- Offline compound plan for Typer CLI scaffold: generates main.py (hello + version commands), requirements.txt, and README.md from goals like "Create a Typer CLI named mytool" or "Scaffold a CLI tool".
+- Fixed truncated `__init__.py` (closed `__all__` list) so the package imports cleanly.
+
+### Changed
+- Version bump to 1.5.0.
+- README updated with clearer demo storyboards and new feature highlight.
+
 ## [1.4.0] - 2026-12-17
 
 ### Added
