@@ -40,5 +40,5 @@ See `CODE_OF_CONDUCT.md`. Security reports: `SECURITY.md`.
 ## MVP core
 
 Start with the offline demos above. They exercise real routing + tools without any local model.
-Try the interactive REPL and compound plans (CI workflow, Dockerfile, Makefile, package scaffold, FastAPI app, summary, etc.).
+Try the interactive REPL and compound plans (CI workflow, Dockerfile, Makefile, package scaffold, FastAPI app, Typer CLI, **Streamlit app**, summary, etc.).
 Add tests that also run offline.
