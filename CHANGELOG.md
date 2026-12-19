@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.6.0] - 2026-12-19
+
+### Added
+- Offline compound plan for Streamlit app scaffold: generates main.py (title + greeting + metric), requirements.txt, and README.md from goals like "Create a Streamlit app named mydash" or "Scaffold a dashboard".
+
+### Changed
+- Version bump to 1.6.0.
+- README updated with clearer demo storyboards and new feature highlight.
+- ROADMAP and CONTRIBUTING polished.
+
 ## [1.5.0] - 2026-12-18
 
 ### Added
