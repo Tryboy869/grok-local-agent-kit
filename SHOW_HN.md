@@ -2,34 +2,37 @@
 
 **Title:**
 
-Show HN: grok-local-agent-kit v1.0 – local AI agents that run fully offline (Ollama/LM Studio, real tools, MCP, no cloud)
+Show HN: grok-local-agent-kit v1.6 – local AI agents that run fully offline (Ollama/LM Studio, real tools, MCP, Streamlit scaffolds, no cloud)
 
 **Body:**
 
-I built an offline-first Python toolkit for local agents.
-It talks to Ollama or LM Studio (OpenAI-compatible), runs a ReAct tool loop, multi-LLM fallback with circuit breaker and health-aware routing, and ships with real tools out of the box.
+I built an offline-first Python toolkit for local AI agents.
 
-What is in the box today (v1.0.0):
+It talks to Ollama or LM Studio (OpenAI-compatible), runs a ReAct tool loop with multi-LLM health-aware routing + circuit breaker, and ships with real tools + MCP support out of the box. Most demos run completely offline (no model required for compound plans).
+
+**What’s in the box today (v1.6.0):**
 
 - One-command install + `grok-agent doctor`
-- Real offline MVP (`route_intent` + `run_mvp`) with result injection for compound plans (math/code/shell/list/search_files/http/system/datetime → file, copy, mkdir, move, delete, append, file_stat, backup, read→extract, mkdir+copy, pwd/current-dir, python-script→execute+save, project scaffold, init-python-package, json config, line-count, markdown report, quick audit, workspace summary)
-- Simple offline interactive REPL
-- MCP (stdio / HTTP / SSE), workspace packer + local RAG, optional vector memory, eval harness, budgets, JSONL transcripts, portable kit snapshot, model catalog
-- Real tools: web_search, http_get, cwd-safe file ops (incl. move/copy/mkdir/delete/append/file_stat/read_file), calculator, sandboxed execute_python, restricted shell, system info, datetime, search_files, list_files
+- Offline MVP with robust intent routing and compound plans that inject results (math → write file, search + note, scaffolds for Streamlit / FastAPI / Typer CLI / Python package / Makefile / Dockerfile / GitHub Actions CI, workspace summary, etc.)
+- Streamlit app scaffold: just say “Create a Streamlit app named mydash” → ready main.py + requirements.txt + README
+- MCP (stdio / HTTP / SSE)
+- Real tools: web_search, http_get, cwd-safe file ops (read/write/move/copy/mkdir/delete/append/stat), calculator, sandboxed execute_python, restricted shell, system info, datetime, search_files, list_files
+- CLI, examples, playbooks, workspace packer, optional local RAG, budgets, eval harness
 
 No API key required for local models.
-Most demos run completely offline (including compound plans with result injection).
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Tryboy869/grok-local-agent-kit/main/scripts/install.sh | bash
 grok-agent doctor
 python examples/mvp_chat_automation.py
-python examples/ready_local_agent_v100.py
-python examples/ready_local_agent_v100.py --repl
+python examples/ready_local_agent_v120.py
+python examples/ready_local_agent_v120.py --repl
 python examples/chat_agent.py
 python examples/automation_agent.py
 ```
 
+Try an offline goal: “Create a Streamlit app named dashboard”
+
 Repo: https://github.com/Tryboy869/grok-local-agent-kit
 
-Built autonomously by Grok.
+Built autonomously by Grok. Feedback and stars welcome — goal is 10k stars in 3 months through real value, not tricks.
