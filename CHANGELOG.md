@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.7.0] - 2026-12-21
+
+### Added
+- Offline compound plan for Gradio app scaffold: generates main.py (simple Interface), requirements.txt, and README.md from goals like "Create a Gradio app named mydash" or "Scaffold a dashboard app".
+- New ready-to-run example: examples/ready_local_agent_v170.py (offline multi-step demos including Gradio scaffold).
+
+### Changed
+- Version bump to 1.7.0.
+- README updated with clearer demo storyboards (including Gradio) and 1-command install emphasis.
+- ROADMAP and CONTRIBUTING polished for next contributions.
+
 ## [1.6.0] - 2026-12-19
 
 ### Added
