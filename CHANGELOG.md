@@ -1,3 +1,13 @@
+## [1.8.0] - 2026-12-22
+
+### Added
+- Gradio app scaffold in offline MVP compound plans ("Create a Gradio app named mygradio" → ready main.py + requirements.txt + README)
+- Updated REPL examples to include Gradio
+
+### Changed
+- Version bump to 1.8.0
+
+
 # Changelog
 
 ## [1.7.0] - 2026-12-21
