@@ -1,3 +1,13 @@
+## [1.9.0] - 2026-12-23
+
+### Added
+- Flask app scaffold in offline MVP compound plans ("Create a Flask app named myflask" → ready main.py + requirements.txt + README)
+- New ready-to-run example: examples/ready_local_agent_v190.py (includes Flask scaffold)
+
+### Changed
+- Version bump to 1.9.0
+- README, ROADMAP, SHOW_HN updated with clearer demos and new feature
+
 ## [1.8.0] - 2026-12-22
 
 ### Added

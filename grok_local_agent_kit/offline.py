@@ -127,6 +127,37 @@ if __name__ == "__main__":
                 "raw": None,
             }
 
+        # Compound: Flask app scaffold (new in v1.9)
+        if any(w in low for w in ("flask", "flask app", "web app", "simple api")):
+            main_py = """from flask import Flask, jsonify
+
+app = Flask(__name__)
+
+@app.route("/")
+def home():
+    return jsonify({"message": "Hello from local agent Flask scaffold!", "status": "ok"})
+
+@app.route("/health")
+def health():
+    return jsonify({"healthy": True})
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000, debug=True)
+"""
+            req = "flask>=3.0\n"
+            readme = "# Flask App\n\nSimple Flask API scaffolded by the offline agent.\n\nRun: pip install -r requirements.txt && python main.py\n"
+            self._pending_steps = [
+                {"id": "off_f1", "name": "write_file", "arguments": {"path": "main.py", "content": main_py}},
+                {"id": "off_f2", "name": "write_file", "arguments": {"path": "requirements.txt", "content": req}},
+                {"id": "off_f3", "name": "write_file", "arguments": {"path": "README.md", "content": readme}},
+            ]
+            step = self._pending_steps.pop(0)
+            return {
+                "content": "Scaffolding Flask web app.",
+                "tool_calls": [step],
+                "raw": None,
+            }
+
         # Default: list files
         return {
             "content": "Listing the workspace.",

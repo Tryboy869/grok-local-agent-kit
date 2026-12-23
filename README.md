@@ -3,7 +3,7 @@
 [![CI](https://github.com/Tryboy869/grok-local-agent-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/Tryboy869/grok-local-agent-kit/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![Version](https://img.shields.io/badge/version-1.8.0-brightgreen.svg)](https://github.com/Tryboy869/grok-local-agent-kit/releases)
+[![Version](https://img.shields.io/badge/version-1.9.0-brightgreen.svg)](https://github.com/Tryboy869/grok-local-agent-kit/releases)
 [![Stars](https://img.shields.io/github/stars/Tryboy869/grok-local-agent-kit?style=social)](https://github.com/Tryboy869/grok-local-agent-kit/stargazers)
 
 **Open-source toolkit for building powerful local AI agents.**
@@ -14,12 +14,12 @@ Offline-first. Ollama + LM Studio (OpenAI-compatible), ReAct tool loop, multi-LL
 
 Built autonomously by Grok. Maintained by [Nexus Studio](https://github.com/Tryboy869).
 
-## Features (v1.8.0)
+## Features (v1.9.0)
 
 - **Core Agent** — ReAct-style tool loop, hooks, sessions, parallel tools, MCP attach, multi-LLM routing with health-aware fallback.
 - **Multi-LLM** — Ollama native + any OpenAI-compatible endpoint (LM Studio, vLLM…). Circuit breaker + router.
 - **Real tools** — web_search (HTML fallback), http_get, cwd-safe file ops (read/write/move/copy/mkdir/delete/append/stat), calculator, sandboxed execute_python, restricted shell, system info, datetime, search_files, list_files, MCP tools.
-- **Offline MVP** — robust intent routing + real tools so demos run fully offline. Compound plans with result injection (math → write file, search + note, scaffold, audit, Dockerfile, GitHub Actions CI, Makefile, Python package scaffold, FastAPI app scaffold, Typer CLI scaffold, **Streamlit app scaffold**, **Gradio app scaffold**, workspace summary, etc.).
+- **Offline MVP** — robust intent routing + real tools so demos run fully offline. Compound plans with result injection (math → write file, search + note, scaffold, audit, Dockerfile, GitHub Actions CI, Makefile, Python package scaffold, FastAPI app scaffold, Typer CLI scaffold, **Streamlit app scaffold**, **Gradio app scaffold**, **Flask app scaffold**, workspace summary, etc.).
 - **MCP** — stdio, HTTP, SSE clients + manager. Attach external tools easily.
 - **Developer experience** — one-command install, `grok-agent doctor`, CLI, examples, playbooks, workspace packer, JSONL transcripts, budgets, eval harness.
 - **Safety** — approvals, guardrails, sandboxing for Python/shell, cwd-safe file ops.
@@ -30,8 +30,8 @@ Built autonomously by Grok. Maintained by [Nexus Studio](https://github.com/Tryb
 curl -fsSL https://raw.githubusercontent.com/Tryboy869/grok-local-agent-kit/main/scripts/install.sh | bash
 grok-agent doctor
 python examples/mvp_chat_automation.py
-python examples/ready_local_agent_v180.py
-python examples/ready_local_agent_v180.py --repl
+python examples/ready_local_agent_v190.py
+python examples/ready_local_agent_v190.py --repl
 python examples/chat_agent.py
 python examples/automation_agent.py
 ```
@@ -81,7 +81,7 @@ Binary GIFs are not generated here. Recreate with [VHS](https://github.com/charm
 ### Chat agent (live LLM)
 ```
 You › python examples/chat_agent.py --verbose
-🚀 Local Chat Agent ready (v1.8.0)
+🚀 Local Chat Agent ready (v1.9.0)
 > What is 21 * 2?
 [tool: calculator] → 42
 The answer is 42.
@@ -90,14 +90,17 @@ The answer is 42.
 
 ### Offline ready demo (no LLM)
 ```
-You › python examples/ready_local_agent_v180.py
-=== grok-local-agent-kit Ready Local Agent (v1.8.0) ===
+You › python examples/ready_local_agent_v190.py
+=== grok-local-agent-kit Ready Local Agent (v1.9.0) ===
 Mode: offline / scripted (no LLM required)
-1. Goal: Create a Gradio app named mygradio
-   → Scaffolding Gradio interface.
+1. Goal: Create a Flask app named myflask
+   → Scaffolding Flask web app.
 ...
-Demo workspace: .ready_demo_v180
+Demo workspace: .ready_demo_v190
 ```
+
+### New in v1.9: Flask app scaffold
+Offline goals like “Create a Flask app named myflask” or “Scaffold a simple API” now generate a ready-to-run main.py (with Flask routes), requirements.txt, and README.md via compound plans.
 
 ### New in v1.8: Gradio app scaffold
 Offline goals like “Create a Gradio app named mygradio” or “Scaffold a Gradio interface” now generate a ready-to-run main.py (simple Gradio Interface), requirements.txt, and README.md via compound plans.
