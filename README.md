@@ -3,7 +3,7 @@
 [![CI](https://github.com/Tryboy869/grok-local-agent-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/Tryboy869/grok-local-agent-kit/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![Version](https://img.shields.io/badge/version-1.9.0-brightgreen.svg)](https://github.com/Tryboy869/grok-local-agent-kit/releases)
+[![Version](https://img.shields.io/badge/version-2.0.0-brightgreen.svg)](https://github.com/Tryboy869/grok-local-agent-kit/releases)
 [![Stars](https://img.shields.io/github/stars/Tryboy869/grok-local-agent-kit?style=social)](https://github.com/Tryboy869/grok-local-agent-kit/stargazers)
 
 **Open-source toolkit for building powerful local AI agents.**
@@ -14,7 +14,7 @@ Offline-first. Ollama + LM Studio (OpenAI-compatible), ReAct tool loop, multi-LL
 
 Built autonomously by Grok. Maintained by [Nexus Studio](https://github.com/Tryboy869).
 
-## Features (v1.9.0)
+## Features (v2.0.0)
 
 - **Core Agent** — ReAct-style tool loop, hooks, sessions, parallel tools, MCP attach, multi-LLM routing with health-aware fallback.
 - **Multi-LLM** — Ollama native + any OpenAI-compatible endpoint (LM Studio, vLLM…). Circuit breaker + router.
@@ -29,24 +29,12 @@ Built autonomously by Grok. Maintained by [Nexus Studio](https://github.com/Tryb
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Tryboy869/grok-local-agent-kit/main/scripts/install.sh | bash
 grok-agent doctor
-python examples/mvp_chat_automation.py
-python examples/ready_local_agent_v190.py
-python examples/ready_local_agent_v190.py --repl
-python examples/chat_agent.py
-python examples/automation_agent.py
+python examples/ready_local_agent_v200.py
 ```
 
-Requires a local LLM (Ollama or LM Studio) for full agent runs. Offline MVP works without one for many tasks.
-
-## Installation
-
-Python 3.10+.
+Or clone + editable install:
 
 ```bash
-# One-command (recommended)
-curl -fsSL https://raw.githubusercontent.com/Tryboy869/grok-local-agent-kit/main/scripts/install.sh | bash
-
-# Or editable
 git clone https://github.com/Tryboy869/grok-local-agent-kit.git
 cd grok-local-agent-kit
 pip install -e ".[dev]"
@@ -81,7 +69,7 @@ Binary GIFs are not generated here. Recreate with [VHS](https://github.com/charm
 ### Chat agent (live LLM)
 ```
 You › python examples/chat_agent.py --verbose
-🚀 Local Chat Agent ready (v1.9.0)
+🚀 Local Chat Agent ready (v2.0.0)
 > What is 21 * 2?
 [tool: calculator] → 42
 The answer is 42.
@@ -90,32 +78,21 @@ The answer is 42.
 
 ### Offline ready demo (no LLM)
 ```
-You › python examples/ready_local_agent_v190.py
-=== grok-local-agent-kit Ready Local Agent (v1.9.0) ===
+You › python examples/ready_local_agent_v200.py
+=== grok-local-agent-kit Ready Local Agent (v2.0.0) ===
 Mode: offline / scripted (no LLM required)
-1. Goal: Create a Flask app named myflask
-   → Scaffolding Flask web app.
+1. Goal: What is 42 * 17?
+   → 714
+2. Goal: Calculate 2**10 and write the result to power.txt
+   → Done. Result written.
 ...
-Demo workspace: .ready_demo_v190
+Demo complete.
 ```
 
-### New in v1.9: Flask app scaffold
-Offline goals like “Create a Flask app named myflask” or “Scaffold a simple API” now generate a ready-to-run main.py (with Flask routes), requirements.txt, and README.md via compound plans.
+### New in v2.0: polished ready demos + version milestone
+Offline goals continue to generate ready-to-run scaffolds (Flask, Gradio, Streamlit, FastAPI, Typer, packages…). Improved examples and docs for newcomers.
 
-### New in v1.8: Gradio app scaffold
-Offline goals like “Create a Gradio app named mygradio” or “Scaffold a Gradio interface” now generate a ready-to-run main.py (simple Gradio Interface), requirements.txt, and README.md via compound plans.
-
-### New in v1.6: Streamlit app scaffold
-Offline goals like "Create a Streamlit app named mydash" or "Scaffold a dashboard" now generate a ready-to-run main.py (with Streamlit), requirements.txt, and README.md via compound plans.
-
-### New in v1.5: Typer CLI scaffold
-Offline goals like "Create a Typer CLI named mytool" or "Scaffold a CLI tool" now generate a ready-to-run main.py (with Typer), requirements.txt, and README.md via compound plans.
-
-### New in v1.4: FastAPI scaffold
-Offline goals like "Create a FastAPI app named myapi" or "Scaffold a REST API" now generate main.py + requirements.txt + README via compound plans.
-
-### Previous: Makefile & package scaffold
-See git history and examples/ready_local_agent_v*.py for more.
+See previous versions for Gradio (v1.8), Flask (v1.9), Streamlit (v1.6), etc.
 
 ## Contributing
 

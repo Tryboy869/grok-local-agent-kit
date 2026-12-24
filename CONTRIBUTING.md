@@ -18,7 +18,7 @@ pytest -q
 - New behavior needs tests that run **without a live LLM**.
 - Prefer offline-first demos so newcomers can try immediately:
   - `python examples/mvp_chat_automation.py`
-  - `python examples/ready_local_agent_v190.py` (or `--repl`)
+  - `python examples/ready_local_agent_v200.py`
   - `python examples/chat_agent.py`
   - `python examples/automation_agent.py`
 - Keep the public surface in `grok_local_agent_kit/__init__.py` intentional.
