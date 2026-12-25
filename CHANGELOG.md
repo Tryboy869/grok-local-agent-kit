@@ -1,3 +1,13 @@
+## [2.1.0] - 2026-12-25
+
+### Added
+- Typer CLI scaffold in offline MVP compound plans ("Create a Typer CLI named mycli" → ready main.py + requirements.txt + README)
+- New ready-to-run example: examples/ready_local_agent_v210.py
+
+### Changed
+- Version bump to 2.1.0
+- README, ROADMAP, CONTRIBUTING updated
+
 ## [2.0.0] - 2026-12-24
 
 ### Added
