@@ -2,16 +2,16 @@
 
 Public roadmap. Contributions that advance any item are welcome (see CONTRIBUTING.md).
 
-## Done (v2.0)
+## Done (v2.1)
 
 - Core ReAct agent loop with hooks, sessions, parallel tools
 - Multi-LLM router (Ollama native + OpenAI-compatible: LM Studio, vLLM…) + health-aware fallback + circuit breaker
 - MCP (stdio / HTTP / SSE) clients + manager
 - Real offline tools (web_search, http_get, cwd-safe file ops, calculator, sandboxed execute_python, restricted shell, system info, datetime, search_files, list_files…)
-- Offline MVP intent routing with compound plans & previous-result injection (todo, Dockerfile, CI workflow, Makefile, Python package scaffold, FastAPI app scaffold, Typer CLI scaffold, Streamlit app scaffold, Gradio app scaffold, Flask app scaffold, workspace summary, math→file, etc.)
-- CLI (`grok-agent`), doctor, playbooks, ready examples (including v200), budgets, eval harness, workspace packer, approvals / guardrails
-- CI, MIT license, docs, one-command install
-- Polished ready-to-run offline demos
+- Offline MVP intent routing with compound plans & previous-result injection (todo, Dockerfile, CI workflow, Makefile, Python package scaffold, FastAPI app scaffold, Typer CLI scaffold, Streamlit app scaffold, Gradio app scaffold, Flask app scaffold, **Typer CLI scaffold (v2.1)**, workspace summary, math→file, etc.)
+- CLI (`grok-agent`), doctor, playbooks, ready examples, one-command install
+- Approvals / guardrails
+- CI, MIT license, docs, polished ready-to-run offline demos
 
 ## Near-term
 
