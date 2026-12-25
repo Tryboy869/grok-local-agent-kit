@@ -158,6 +158,34 @@ if __name__ == "__main__":
                 "raw": None,
             }
 
+        # Compound: Typer CLI scaffold (new in v2.1)
+        if any(w in low for w in ("typer", "typer cli", "cli app", "command line")):
+            main_py = """import typer
+
+app = typer.Typer()
+
+@app.command()
+def hello(name: str = "world"):
+    \"\"\"Say hello.\"\"\"
+    typer.echo(f"Hello {name} from local agent CLI!")
+
+if __name__ == "__main__":
+    app()
+"""
+            req = "typer>=0.12\n"
+            readme = "# Typer CLI\n\nSimple CLI scaffolded by the offline agent.\n\nRun: pip install -r requirements.txt && python main.py hello --name You\n"
+            self._pending_steps = [
+                {"id": "off_t1", "name": "write_file", "arguments": {"path": "main.py", "content": main_py}},
+                {"id": "off_t2", "name": "write_file", "arguments": {"path": "requirements.txt", "content": req}},
+                {"id": "off_t3", "name": "write_file", "arguments": {"path": "README.md", "content": readme}},
+            ]
+            step = self._pending_steps.pop(0)
+            return {
+                "content": "Scaffolding Typer CLI app.",
+                "tool_calls": [step],
+                "raw": None,
+            }
+
         # Default: list files
         return {
             "content": "Listing the workspace.",
