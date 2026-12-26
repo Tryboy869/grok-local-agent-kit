@@ -127,7 +127,7 @@ if __name__ == "__main__":
                 "raw": None,
             }
 
-        # Compound: Flask app scaffold (new in v1.9)
+        # Compound: Flask app scaffold
         if any(w in low for w in ("flask", "flask app", "web app", "simple api")):
             main_py = """from flask import Flask, jsonify
 
@@ -158,7 +158,7 @@ if __name__ == "__main__":
                 "raw": None,
             }
 
-        # Compound: Typer CLI scaffold (new in v2.1)
+        # Compound: Typer CLI scaffold
         if any(w in low for w in ("typer", "typer cli", "cli app", "command line")):
             main_py = """import typer
 
@@ -182,6 +182,56 @@ if __name__ == "__main__":
             step = self._pending_steps.pop(0)
             return {
                 "content": "Scaffolding Typer CLI app.",
+                "tool_calls": [step],
+                "raw": None,
+            }
+
+        # Compound: Docker Compose FastAPI + Redis scaffold (new in v2.2)
+        if any(w in low for w in ("docker compose", "docker-compose", "compose", "fastapi redis", "multi-service")):
+            compose = """services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      - redis
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+"""
+            dockerfile = """FROM python:3.11-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+"""
+            main_py = """from fastapi import FastAPI
+import os
+import redis
+
+app = FastAPI(title="Local Agent FastAPI + Redis")
+r = redis.from_url(os.getenv("REDIS_URL", "redis://localhost:6379/0"))
+
+@app.get("/")
+def root():
+    return {"message": "Hello from scaffolded FastAPI + Redis", "redis_ping": r.ping()}
+"""
+            req = "fastapi>=0.110\nuvicorn>=0.29\nredis>=5.0\n"
+            readme = "# FastAPI + Redis Docker Compose\n\nScaffolded by the offline agent.\n\nRun: docker compose up --build\n"
+            self._pending_steps = [
+                {"id": "off_d1", "name": "write_file", "arguments": {"path": "docker-compose.yml", "content": compose}},
+                {"id": "off_d2", "name": "write_file", "arguments": {"path": "Dockerfile", "content": dockerfile}},
+                {"id": "off_d3", "name": "write_file", "arguments": {"path": "main.py", "content": main_py}},
+                {"id": "off_d4", "name": "write_file", "arguments": {"path": "requirements.txt", "content": req}},
+                {"id": "off_d5", "name": "write_file", "arguments": {"path": "README.md", "content": readme}},
+            ]
+            step = self._pending_steps.pop(0)
+            return {
+                "content": "Scaffolding Docker Compose FastAPI + Redis multi-service app.",
                 "tool_calls": [step],
                 "raw": None,
             }

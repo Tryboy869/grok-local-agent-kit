@@ -1,3 +1,13 @@
+## [2.2.0] - 2026-12-26
+
+### Added
+- Docker Compose FastAPI + Redis scaffold in offline MVP compound plans ("Create a Docker Compose setup for FastAPI and Redis" → docker-compose.yml + Dockerfile + main.py + requirements.txt + README)
+- New ready-to-run example: examples/ready_local_agent_v220.py
+
+### Changed
+- Version bump to 2.2.0
+- README, ROADMAP, CONTRIBUTING updated
+
 ## [2.1.0] - 2026-12-25
 
 ### Added
