@@ -1,3 +1,13 @@
+## [2.3.0] - 2026-12-27
+
+### Added
+- Offline compound plan for scaffolding a simple MCP echo server ("Create a simple MCP echo server" → ready server.py + README)
+- New ready-to-run example: examples/ready_local_agent_v230.py
+
+### Changed
+- Version bump to 2.3.0
+- README, ROADMAP, CONTRIBUTING updated
+
 ## [2.2.0] - 2026-12-26
 
 ### Added
