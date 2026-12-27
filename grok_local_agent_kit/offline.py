@@ -186,7 +186,7 @@ if __name__ == "__main__":
                 "raw": None,
             }
 
-        # Compound: Docker Compose FastAPI + Redis scaffold (new in v2.2)
+        # Compound: Docker Compose FastAPI + Redis scaffold (v2.2)
         if any(w in low for w in ("docker compose", "docker-compose", "compose", "fastapi redis", "multi-service")):
             compose = """services:
   api:
@@ -232,6 +232,44 @@ def root():
             step = self._pending_steps.pop(0)
             return {
                 "content": "Scaffolding Docker Compose FastAPI + Redis multi-service app.",
+                "tool_calls": [step],
+                "raw": None,
+            }
+
+        # Compound: simple MCP echo server scaffold (new in v2.3)
+        if any(w in low for w in ("mcp", "mcp server", "mcp echo", "echo server")):
+            server_py = """#!/usr/bin/env python3
+\"\"\"Minimal MCP stdio echo server scaffolded by the offline agent.\"\"\"
+import json
+import sys
+
+def main():
+    for line in sys.stdin:
+        try:
+            req = json.loads(line.strip())
+            if req.get(\"method\") == \"tools/list\":
+                resp = {\"jsonrpc\": \"2.0\", \"id\": req.get(\"id\"), \"result\": {\"tools\": [{\"name\": \"echo\", \"description\": \"Echo back the input\"}]}}
+            elif req.get(\"method\") == \"tools/call\" and req.get(\"params\", {}).get(\"name\") == \"echo\":
+                text = req[\"params\"].get(\"arguments\", {}).get(\"text\", \"\")
+                resp = {\"jsonrpc\": \"2.0\", \"id\": req.get(\"id\"), \"result\": {\"content\": [{\"type\": \"text\", \"text\": f\"echo: {text}\"}]}}
+            else:
+                resp = {\"jsonrpc\": \"2.0\", \"id\": req.get(\"id\"), \"error\": {\"code\": -32601, \"message\": \"Method not found\"}}
+            print(json.dumps(resp), flush=True)
+        except Exception as e:
+            err = {\"jsonrpc\": \"2.0\", \"error\": {\"code\": -32700, \"message\": str(e)}}
+            print(json.dumps(err), flush=True)
+
+if __name__ == \"__main__\":
+    main()
+"""
+            readme = "# Simple MCP Echo Server\n\nMinimal stdio MCP server scaffolded by the offline agent.\n\nRun: python server.py  (connect via MCP client)\n"
+            self._pending_steps = [
+                {"id": "off_m1", "name": "write_file", "arguments": {"path": "server.py", "content": server_py}},
+                {"id": "off_m2", "name": "write_file", "arguments": {"path": "README.md", "content": readme}},
+            ]
+            step = self._pending_steps.pop(0)
+            return {
+                "content": "Scaffolding simple MCP echo server.",
                 "tool_calls": [step],
                 "raw": None,
             }
