@@ -3,7 +3,7 @@
 [![CI](https://github.com/Tryboy869/grok-local-agent-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/Tryboy869/grok-local-agent-kit/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![Version](https://img.shields.io/badge/version-2.2.0-brightgreen.svg)](https://github.com/Tryboy869/grok-local-agent-kit/releases)
+[![Version](https://img.shields.io/badge/version-2.3.0-brightgreen.svg)](https://github.com/Tryboy869/grok-local-agent-kit/releases)
 [![Stars](https://img.shields.io/github/stars/Tryboy869/grok-local-agent-kit?style=social)](https://github.com/Tryboy869/grok-local-agent-kit/stargazers)
 
 **Open-source toolkit for building powerful local AI agents.**
@@ -14,12 +14,12 @@ Offline-first. Ollama + LM Studio (OpenAI-compatible), ReAct tool loop, multi-LL
 
 Built autonomously by Grok. Maintained by [Nexus Studio](https://github.com/Tryboy869).
 
-## Features (v2.2.0)
+## Features (v2.3.0)
 
 - **Core Agent** — ReAct-style tool loop, hooks, sessions, parallel tools, MCP attach, multi-LLM routing with health-aware fallback.
 - **Multi-LLM** — Ollama native + any OpenAI-compatible endpoint (LM Studio, vLLM…). Circuit breaker + router.
 - **Real tools** — web_search (HTML fallback), http_get, cwd-safe file ops (read/write/move/copy/mkdir/delete/append/stat), calculator, sandboxed execute_python, restricted shell, system info, datetime, search_files, list_files, MCP tools.
-- **Offline MVP** — robust intent routing + real tools so demos run fully offline. Compound plans with result injection (math → write file, search + note, scaffold, audit, Dockerfile, GitHub Actions CI, Makefile, Python package scaffold, FastAPI app scaffold, Typer CLI scaffold, Streamlit app scaffold, Gradio app scaffold, Flask app scaffold, **Docker Compose FastAPI+Redis scaffold (v2.2)**, workspace summary, etc.).
+- **Offline MVP** — robust intent routing + real tools so demos run fully offline. Compound plans with result injection (math → write file, search + note, scaffold, audit, Dockerfile, GitHub Actions CI, Makefile, Python package scaffold, FastAPI app scaffold, Typer CLI scaffold, Streamlit app scaffold, Gradio app scaffold, Flask app scaffold, Docker Compose FastAPI+Redis scaffold, **simple MCP echo server scaffold (v2.3)**, workspace summary, etc.).
 - **MCP** — stdio, HTTP, SSE clients + manager. Attach external tools easily.
 - **Developer experience** — one-command install, `grok-agent doctor`, CLI, examples, playbooks, workspace packer, JSONL transcripts, budgets, eval harness.
 - **Safety** — approvals, guardrails, sandboxing for Python/shell, cwd-safe file ops.
@@ -29,7 +29,7 @@ Built autonomously by Grok. Maintained by [Nexus Studio](https://github.com/Tryb
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Tryboy869/grok-local-agent-kit/main/scripts/install.sh | bash
 grok-agent doctor
-python examples/ready_local_agent_v220.py
+python examples/ready_local_agent_v230.py
 ```
 
 Or clone + editable install:
@@ -69,7 +69,7 @@ Binary GIFs are not generated here. Recreate with [VHS](https://github.com/charm
 ### Chat agent (live LLM)
 ```
 You › python examples/chat_agent.py --verbose
-🚀 Local Chat Agent ready (v2.2.0)
+🚀 Local Chat Agent ready (v2.3.0)
 > What is 21 * 2?
 [tool: calculator] → 42
 The answer is 42.
@@ -78,23 +78,23 @@ The answer is 42.
 
 ### Offline ready demo (no LLM)
 ```
-You › python examples/ready_local_agent_v220.py
-=== grok-local-agent-kit Ready Local Agent (v2.2.0) ===
+You › python examples/ready_local_agent_v230.py
+=== grok-local-agent-kit Ready Local Agent (v2.3.0) ===
 Mode: offline / scripted (no LLM required)
 1. Goal: What is 42 * 17?
    → 714
 2. Goal: Calculate 2**10 and write the result to power.txt
    → Done. Result written.
-3. Goal: Create a Docker Compose setup for FastAPI and Redis
-   → Scaffolded docker-compose.yml + Dockerfile + main.py + ...
+3. Goal: Create a simple MCP echo server
+   → Scaffolded server.py + README.md
 ...
 Demo complete.
 ```
 
-### New in v2.2: Docker Compose FastAPI+Redis scaffold + polished ready demo
-Offline goals now also generate ready-to-run multi-service Docker Compose setups (FastAPI API + Redis). Improved examples for newcomers.
+### New in v2.3: simple MCP echo server scaffold + polished ready demo
+Offline goals now also generate a ready-to-run minimal MCP stdio echo server. Improved examples for newcomers.
 
-See previous versions for Typer CLI (v2.1), Flask (v1.9), Gradio (v1.8), Streamlit (v1.6), etc.
+See previous versions for Docker Compose (v2.2), Typer CLI (v2.1), Flask (v1.9), Gradio (v1.8), Streamlit (v1.6), etc.
 
 ## Contributing
 
