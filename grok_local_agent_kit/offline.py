@@ -274,6 +274,39 @@ if __name__ == \"__main__\":
                 "raw": None,
             }
 
+        # Compound: project bootstrap (new in v2.4)
+        if any(w in low for w in ("bootstrap", "project bootstrap", "new project", "init project", "gitignore")):
+            readme = """# New Project
+
+Scaffolded by grok-local-agent-kit offline agent.
+
+## Setup
+
+```bash
+pip install -r requirements.txt
+```
+"""
+            gitignore = """__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.env
+dist/
+build/
+"""
+            req = "# Add your dependencies here\nhttpx\npydantic\n"
+            self._pending_steps = [
+                {"id": "off_b1", "name": "write_file", "arguments": {"path": "README.md", "content": readme}},
+                {"id": "off_b2", "name": "write_file", "arguments": {"path": ".gitignore", "content": gitignore}},
+                {"id": "off_b3", "name": "write_file", "arguments": {"path": "requirements.txt", "content": req}},
+            ]
+            step = self._pending_steps.pop(0)
+            return {
+                "content": "Scaffolding basic project bootstrap (README, .gitignore, requirements).",
+                "tool_calls": [step],
+                "raw": None,
+            }
+
         # Default: list files
         return {
             "content": "Listing the workspace.",

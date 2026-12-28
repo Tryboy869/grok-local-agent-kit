@@ -1,3 +1,14 @@
+## [2.4.0] - 2026-12-28
+
+### Added
+- Offline compound plan for project bootstrap scaffold ("Create a basic project bootstrap" → README.md + .gitignore + requirements.txt)
+- New ready-to-run example: examples/ready_local_agent_v240.py
+- HN/Indie Hackers update draft
+
+### Changed
+- Version bump to 2.4.0
+- README, ROADMAP, CONTRIBUTING updated with clearer demos and onboarding
+
 ## [2.3.0] - 2026-12-27
 
 ### Added
