@@ -1,3 +1,14 @@
+## [2.6.0] - 2026-12-30
+
+### Added
+- Offline compound plan for Streamlit data explorer scaffold ("Scaffold a Streamlit data explorer app" → main.py + requirements.txt + README.md with CSV upload + chart)
+- New ready-to-run example: examples/ready_local_agent_v260.py
+- HN/Indie Hackers update draft for v2.6
+
+### Changed
+- Version bump to 2.6.0
+- README, ROADMAP, CONTRIBUTING refreshed with new scaffold and demos
+
 ## [2.5.0] - 2026-12-29
 
 ### Added
