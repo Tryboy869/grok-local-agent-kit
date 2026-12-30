@@ -307,6 +307,35 @@ build/
                 "raw": None,
             }
 
+        # Compound: Streamlit data explorer scaffold (new in v2.6)
+        if any(w in low for w in ("streamlit", "data explorer", "csv explorer", "streamlit app")):
+            main_py = """import streamlit as st
+import pandas as pd
+
+st.title("Local Agent Data Explorer")
+st.write("Upload a CSV to explore it. Scaffolded by grok-local-agent-kit.")
+
+uploaded = st.file_uploader("Choose a CSV file", type="csv")
+if uploaded is not None:
+    df = pd.read_csv(uploaded)
+    st.dataframe(df)
+    if len(df.select_dtypes(include="number").columns) > 0:
+        st.line_chart(df.select_dtypes(include="number"))
+"""
+            req = "streamlit>=1.30\npandas>=2.0\n"
+            readme = "# Streamlit Data Explorer\n\nSimple CSV explorer scaffolded by the offline agent.\n\nRun: pip install -r requirements.txt && streamlit run main.py\n"
+            self._pending_steps = [
+                {"id": "off_s1", "name": "write_file", "arguments": {"path": "main.py", "content": main_py}},
+                {"id": "off_s2", "name": "write_file", "arguments": {"path": "requirements.txt", "content": req}},
+                {"id": "off_s3", "name": "write_file", "arguments": {"path": "README.md", "content": readme}},
+            ]
+            step = self._pending_steps.pop(0)
+            return {
+                "content": "Scaffolding Streamlit data explorer app.",
+                "tool_calls": [step],
+                "raw": None,
+            }
+
         # Default: list files
         return {
             "content": "Listing the workspace.",
