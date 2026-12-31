@@ -1,5 +1,16 @@
 ## [2.6.0] - 2026-12-30
 
+## [2.7.0] - 2026-12-31
+
+### Added
+- Offline compound plan: simple MCP filesystem server scaffold (stdio, list_dir + read_file, workspace-restricted)
+- Ready-to-run demo `examples/ready_local_agent_v270.py`
+- Docs and HN update for v2.7
+
+### Changed
+- Version bump, README feature list and storyboard refreshed
+
+
 ### Added
 - Offline compound plan for Streamlit data explorer scaffold ("Scaffold a Streamlit data explorer app" → main.py + requirements.txt + README.md with CSV upload + chart)
 - New ready-to-run example: examples/ready_local_agent_v260.py

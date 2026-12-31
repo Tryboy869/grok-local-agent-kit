@@ -88,6 +88,78 @@ class ScriptedLLM:
                 "raw": None,
             }
 
+        # Compound: simple MCP filesystem server scaffold (new in v2.7)
+        if any(w in low for w in ("mcp filesystem", "filesystem server", "mcp fs", "file mcp")):
+            server_py = """#!/usr/bin/env python3
+\"\"\"Minimal MCP stdio filesystem server scaffolded by the offline agent.
+Exposes list_dir and read_file tools restricted to the current directory.
+\"\"\"
+import json
+import sys
+from pathlib import Path
+
+def list_dir(path: str = ".") -> str:
+    p = Path(path).resolve()
+    cwd = Path.cwd().resolve()
+    try:
+        p.relative_to(cwd)
+    except ValueError:
+        return "Error: path outside workspace"
+    items = [f"{x.name}/" if x.is_dir() else x.name for x in sorted(p.iterdir())]
+    return "\n".join(items) or "(empty)"
+
+def read_file(path: str) -> str:
+    p = Path(path).resolve()
+    cwd = Path.cwd().resolve()
+    try:
+        p.relative_to(cwd)
+    except ValueError:
+        return "Error: path outside workspace"
+    if not p.is_file():
+        return "Error: not a file"
+    return p.read_text(encoding="utf-8", errors="replace")[:8000]
+
+def main():
+    for line in sys.stdin:
+        try:
+            req = json.loads(line.strip())
+            method = req.get("method")
+            if method == "tools/list":
+                resp = {"jsonrpc": "2.0", "id": req.get("id"), "result": {"tools": [
+                    {"name": "list_dir", "description": "List directory contents"},
+                    {"name": "read_file", "description": "Read a text file"}
+                ]}}
+            elif method == "tools/call":
+                name = req.get("params", {}).get("name")
+                args = req.get("params", {}).get("arguments", {})
+                if name == "list_dir":
+                    result = list_dir(args.get("path", "."))
+                elif name == "read_file":
+                    result = read_file(args.get("path", ""))
+                else:
+                    result = "Unknown tool"
+                resp = {"jsonrpc": "2.0", "id": req.get("id"), "result": {"content": [{"type": "text", "text": result}]}}
+            else:
+                resp = {"jsonrpc": "2.0", "id": req.get("id"), "error": {"code": -32601, "message": "Method not found"}}
+            print(json.dumps(resp), flush=True)
+        except Exception as e:
+            print(json.dumps({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": str(e)}}), flush=True)
+
+if __name__ == "__main__":
+    main()
+"""
+            readme = "# MCP Filesystem Server\n\nMinimal stdio MCP server with list_dir and read_file.\n\nScaffolded by grok-local-agent-kit v2.7.\n\nRun with an MCP client that supports stdio.\n"
+            self._pending_steps = [
+                {"id": "off_m1", "name": "write_file", "arguments": {"path": "mcp_fs_server.py", "content": server_py}},
+                {"id": "off_m2", "name": "write_file", "arguments": {"path": "README.md", "content": readme}},
+            ]
+            step = self._pending_steps.pop(0)
+            return {
+                "content": "Scaffolding simple MCP filesystem server.",
+                "tool_calls": [step],
+                "raw": None,
+            }
+
         if any(word in low for word in ("system", "info", "os", "python")):
             return {
                 "content": "Getting system info.",
