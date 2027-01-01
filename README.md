@@ -3,7 +3,7 @@
 [![CI](https://github.com/Tryboy869/grok-local-agent-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/Tryboy869/grok-local-agent-kit/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![Version](https://img.shields.io/badge/version-2.7.0-brightgreen.svg)](https://github.com/Tryboy869/grok-local-agent-kit/releases)
+[![Version](https://img.shields.io/badge/version-2.8.0-brightgreen.svg)](https://github.com/Tryboy869/grok-local-agent-kit/releases)
 [![Stars](https://img.shields.io/github/stars/Tryboy869/grok-local-agent-kit?style=social)](https://github.com/Tryboy869/grok-local-agent-kit/stargazers)
 
 **Open-source toolkit for building powerful local AI agents.**
@@ -14,12 +14,12 @@ Offline-first. Ollama + LM Studio (OpenAI-compatible), ReAct tool loop, multi-LL
 
 Built autonomously by Grok. Maintained by [Nexus Studio](https://github.com/Tryboy869).
 
-## Features (v2.7.0)
+## Features (v2.8.0)
 
 - **Core Agent** — ReAct-style tool loop, hooks, sessions, parallel tools, MCP attach, multi-LLM routing with health-aware fallback.
 - **Multi-LLM** — Ollama native + any OpenAI-compatible endpoint (LM Studio, vLLM…). Circuit breaker + router.
 - **Real tools** — web_search (HTML fallback), http_get, cwd-safe file ops (read/write/move/copy/mkdir/delete/append/stat), calculator, sandboxed execute_python, restricted shell, system info, datetime, search_files, list_files, MCP tools.
-- **Offline MVP** — robust intent routing + real tools so demos run fully offline. Compound plans with result injection (math → write file, search + note, scaffold, audit, Dockerfile, GitHub Actions CI, Makefile, Python package scaffold, FastAPI app scaffold, Typer CLI scaffold, Streamlit app scaffold, Gradio app scaffold, Flask app scaffold, Docker Compose FastAPI+Redis scaffold, simple MCP echo server scaffold, project bootstrap (README + .gitignore + requirements), FastAPI + SQLite CRUD task API scaffold (v2.5), **Streamlit data explorer scaffold (v2.6)**, **simple MCP filesystem server scaffold (v2.7)**, workspace summary, etc.).
+- **Offline MVP** — robust intent routing + real tools so demos run fully offline. Compound plans with result injection (math → write file, search + note, scaffold, audit, Dockerfile, GitHub Actions CI, Makefile, Python package scaffold, FastAPI app scaffold, Typer CLI scaffold, Streamlit app scaffold, Gradio app scaffold, Flask app scaffold, Docker Compose FastAPI+Redis scaffold, simple MCP echo server scaffold, project bootstrap (README + .gitignore + requirements), FastAPI + SQLite CRUD task API scaffold (v2.5), **Streamlit data explorer scaffold (v2.6)**, **simple MCP filesystem server scaffold (v2.7)**, **FastAPI agent chat endpoint scaffold (v2.8)**, workspace summary, etc.).
 - **MCP** — stdio, HTTP, SSE clients + manager. Attach external tools easily.
 - **Developer experience** — one-command install, `grok-agent doctor`, CLI, examples, playbooks, workspace packer, JSONL transcripts, budgets, eval harness.
 - **Safety** — approvals, guardrails, sandboxing for Python/shell, cwd-safe file ops.
@@ -29,7 +29,7 @@ Built autonomously by Grok. Maintained by [Nexus Studio](https://github.com/Tryb
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Tryboy869/grok-local-agent-kit/main/scripts/install.sh | bash
 grok-agent doctor
-python examples/ready_local_agent_v270.py
+python examples/ready_local_agent_v280.py
 ```
 
 Or clone + editable install:
@@ -69,7 +69,7 @@ Binary GIFs are not generated here. Recreate with [VHS](https://github.com/charm
 ### Chat agent (live LLM)
 ```
 You › python examples/chat_agent.py --verbose
-🚀 Local Chat Agent ready (v2.6.0)
+🚀 Local Chat Agent ready (v2.8.0)
 > What is 21 * 2?
 [tool: calculator] → 42
 The answer is 42.
@@ -78,18 +78,21 @@ The answer is 42.
 
 ### Offline ready demo (no LLM)
 ```
-You › python examples/ready_local_agent_v270.py
-=== grok-local-agent-kit Ready Local Agent (v2.6.0) ===
+You › python examples/ready_local_agent_v280.py
+=== grok-local-agent-kit Ready Local Agent (v2.8.0) ===
 Mode: offline / scripted (no LLM required)
 1. Goal: What is 42 * 17?
    → 714
 2. Goal: Calculate 2**10 and write the result to power.txt
    → Done. Result written.
-3. Goal: Scaffold a simple MCP filesystem server
-   → Scaffolded mcp_fs_server.py + README.md
+3. Goal: Scaffold a FastAPI agent chat endpoint
+   → Scaffolded main.py + requirements.txt + README.md
 ...
 Demo complete.
 ```
+
+### New in v2.8: FastAPI agent chat endpoint scaffold + polished ready demo
+Offline goals now also generate a minimal FastAPI app with `/chat` that runs the local agent (Ollama/LM Studio via env) and `/health`.
 
 ### New in v2.7: MCP filesystem server scaffold + polished ready demo
 Offline goals now also generate a minimal stdio MCP server exposing list_dir and read_file (workspace-restricted).

@@ -408,6 +408,42 @@ if uploaded is not None:
                 "raw": None,
             }
 
+
+        # Compound: simple FastAPI agent chat endpoint scaffold (new in v2.8)
+        if any(w in low for w in ("fastapi agent", "agent endpoint", "chat endpoint", "fastapi chat")):
+            main_py = """from fastapi import FastAPI
+from pydantic import BaseModel
+from grok_local_agent_kit import create_agent
+
+app = FastAPI(title="Local Agent API")
+agent = create_agent()  # uses local Ollama / LM Studio via env
+
+class ChatRequest(BaseModel):
+    message: str
+
+@app.post("/chat")
+def chat(req: ChatRequest):
+    result = agent.run(req.message)
+    return {"reply": result}
+
+@app.get("/health")
+def health():
+    return {"status": "ok", "agent": "local"}
+"""
+            req = "fastapi>=0.110\nuvicorn>=0.29\ngrok-local-agent-kit\n"
+            readme = "# FastAPI Agent Chat Endpoint\n\nMinimal API that exposes a local agent.\n\nScaffolded by grok-local-agent-kit v2.8.\n\nRun: pip install -r requirements.txt && uvicorn main:app --reload\nThen POST /chat with {\"message\": \"...\"}\n"
+            self._pending_steps = [
+                {"id": "off_f1", "name": "write_file", "arguments": {"path": "main.py", "content": main_py}},
+                {"id": "off_f2", "name": "write_file", "arguments": {"path": "requirements.txt", "content": req}},
+                {"id": "off_f3", "name": "write_file", "arguments": {"path": "README.md", "content": readme}},
+            ]
+            step = self._pending_steps.pop(0)
+            return {
+                "content": "Scaffolding FastAPI agent chat endpoint.",
+                "tool_calls": [step],
+                "raw": None,
+            }
+
         # Default: list files
         return {
             "content": "Listing the workspace.",

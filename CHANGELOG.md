@@ -1,4 +1,12 @@
-## [2.6.0] - 2026-12-30
+## [2.8.0] - 2027-01-01
+
+### Added
+- Offline compound plan: FastAPI agent chat endpoint scaffold (`/chat` + `/health` using the local agent kit)
+- Ready-to-run demo `examples/ready_local_agent_v280.py`
+- Docs and HN update for v2.8
+
+### Changed
+- Version bump, README feature list and storyboard refreshed
 
 ## [2.7.0] - 2026-12-31
 
@@ -10,6 +18,7 @@
 ### Changed
 - Version bump, README feature list and storyboard refreshed
 
+## [2.6.0] - 2026-12-30
 
 ### Added
 - Offline compound plan for Streamlit data explorer scaffold ("Scaffold a Streamlit data explorer app" → main.py + requirements.txt + README.md with CSV upload + chart)
@@ -37,17 +46,3 @@
 - Offline compound plan for project bootstrap scaffold ("Create a basic project bootstrap" → README.md + .gitignore + requirements.txt)
 - New ready-to-run example: examples/ready_local_agent_v240.py
 - HN/Indie Hackers update draft
-
-### Changed
-- Version bump to 2.4.0
-- README, ROADMAP, CONTRIBUTING updated with clearer demos and onboarding
-
-## [2.3.0] - 2026-12-27
-
-### Added
-- Offline compound plan for scaffolding a simple MCP echo server ("Create a simple MCP echo server" → ready server.py + README)
-- New ready-to-run example: examples/ready_local_agent_v230.py
-
-### Changed
-- Version bump to 2.3.0
-- README, ROADMAP, CONTRIBUTING updated
